@@ -251,7 +251,7 @@
     if (!s.area && !sel) (s.vert || []).forEach(v => { if (!byId[v]) return; const c = byId[v].geometry.boundingBox.getCenter(new T.Vector3()), sp = sprite(v.toUpperCase(), dark, true); sp.position.set(.07, c.y, c.z - .05); sp.userData = { d: new T.Vector3(0, 0, -1) }; sp.renderOrder = 9; extras.add(sp); });
     // a small ring so that a sore ligament is easy to find on the whole body
     if (!s.area && !sel) Object.keys(s.sore || {}).filter(k => s.sore[k] > .6 && byId[k] && byId[k].userData.kind === 'lig').forEach(k => { const sp = sprite('ring', dark); byId[k].geometry.boundingBox.getCenter(sp.position); if (byId[k].userData.id === 'b_pt') sp.position.add(byId[k].position); sp.userData = { d: new T.Vector3() }; sp.renderOrder = 9; extras.add(sp); });
-    (s.pins || []).forEach(p => { const e = spotAt(p.area, Object.keys(SPOT[p.area])[0], p.left), sp = sprite(p.off ? 'off' : 'pin', dark); sp.position.copy(e.p); sp.userData = { d: e.d, pin: p.area }; sp.renderOrder = 9; extras.add(sp); });
+    (s.pins || []).forEach(p => { const e = spotAt(p.area, Object.keys(SPOT[p.area])[0], p.left), sp = sprite(p.off ? 'off' : 'pin', dark); sp.position.copy(e.p); sp.userData = { d: e.d, pin: p.area, left: ['back', 'neck'].includes(p.area) ? null : !!p.left }; sp.renderOrder = 9; extras.add(sp); });
   }
   function sprite(kind, dark, hot) {
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 96; const ink = dark ? '#f5f5f7' : '#1d1d1f', bg = dark ? '#000' : '#fff', red = getComputedStyle(document.documentElement).getPropertyValue('--pain') && dark ? '#ff5a52' : '#d70015'; let k = 1;

@@ -41,6 +41,10 @@ header b{font-size:17px;letter-spacing:-.01em}nav{display:flex}nav a{color:var(-
 .cap{text-align:center;margin:6px auto 0}
 .pin{fill:var(--pain)}.halo{fill:var(--pain);opacity:.22;transform-box:fill-box;transform-origin:center;animation:pu 2.4s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.35)}}.dot{fill:var(--bg);stroke:var(--soft);stroke-width:1.5;cursor:pointer}
 @media(max-width:360px){.seg button{padding:0 9px}}h1,h2,h3{overflow-wrap:break-word;hyphens:manual}
+.two.yr{grid-template-columns:1fr 1fr}.yr label{align-content:end}.gone{max-width:640px;margin:auto;padding-top:28px;display:grid;gap:28px}.gt{display:flex;align-items:center;gap:14px;max-width:none}.gt .btn{width:44px;padding:0;font-size:22px;line-height:1}.gt i{flex:1;height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}.gt u{display:block;height:100%;border-radius:3px;background:var(--load);transition:width .3s}
+.wide{min-height:52px;border-radius:26px;width:100%;max-width:420px}.btn:disabled{opacity:.4;cursor:default}h1:focus{outline:0}.qh{font-size:clamp(24px,3.4vw,34px)!important;line-height:1.15!important;letter-spacing:-.015em}
+.opts{display:grid;gap:8px}.opts button,.cb{min-height:52px;padding:10px 18px;border-radius:16px;background:var(--fill);font-weight:500}.opts button:hover,.cb:hover{background:var(--fill2)}.opts [aria-pressed=true]{background:var(--tint);color:var(--load);font-weight:600}.cb{min-height:44px;border-radius:14px;padding:0 16px}#gy .ch label[hidden]{display:none}
+@media(max-width:679px){.gd .b3{height:30vh}.gd .fig{max-height:28vh}.gd .segs,.pf0{display:none}.gd{gap:14px;padding-top:8px;display:flex;flex-direction:column}.wh .segs{display:none}.wh .b3{height:44vh}}
 footer{padding:0 20px 40px;margin-top:-40px}
 section.b{padding-top:52px}
 </style>
@@ -94,8 +98,10 @@ const DAY=864e5,today=()=>E.fmtD(new Date()),low=s=>s.toLowerCase(),lowN=s=>/^(A
 const lowT=s=>low(s).replace(/ ([abc])$/,(_,x)=>' '+x.toUpperCase());
 const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>E.parseD(d).toLocaleDateString(Lang.locale,o),short=d=>nice(d,{day:'numeric',month:'short'});
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const S={p:null,logs:[],demo:null,view:'today',sid:null,mus:null,open:null,as:null,layer:null,draft:null,store:null,dirty:false,dlg:null};
+const S={g:null,p:null,logs:[],demo:null,view:'today',sid:null,mus:null,open:null,as:null,layer:null,draft:null,store:null,dirty:false,dlg:null};
 let plan=null;
+/* the person the screens are about: someone still answering the first questions, or the owner of the plan */
+const me=()=>S.draft||S.g?.p||S.p||{};
 
 /* ---------- body ---------- */
 const HALF='M100 10C114 10 120 21 119 35C118 48 112 58 108 63L108 74C112 80 124 84 136 87C148 90 154 100 155 114C156 128 159 140 162 156C165 170 168 186 171 204C173 216 175 228 176 236C180 244 181 256 177 264C173 268 168 262 167 252C166 246 166 240 166 236C162 220 156 206 152 188C148 174 144 160 141 140C140 134 138 130 137 128C137 146 132 162 130 178C129 190 134 200 137 214C141 232 140 254 137 272C135 290 130 304 129 318C131 334 132 348 128 366C125 382 121 394 121 404C124 412 128 418 124 421C116 423 108 421 108 414C109 406 108 398 107 388C104 370 104 350 106 334C107 322 106 312 105 300C103 280 102 256 100 236Z';
@@ -116,8 +122,8 @@ function fig(load,{max=4,pins=[],pick=false,sel=null,layer='s'}={}){
       if(i?.dx){const at=i.dx.all.flatMap((c,n)=>c.at.filter(z=>z[0]===k&&!c.parts.length).map(z=>[...z,n]));if(at.length)return (['back','neck'].includes(a)?[0]:sidesOf(i,k)).map(z=>`<g data-a="${a}" fill="none" stroke="var(--pain)" stroke-linecap="round"${z?` transform="${m}"`:''}>${at.map(z=>`<path d="${z[1]}" stroke-width="${Math.max(4,z[2])}"${z[3]?' opacity=".7"':''}/>`).join('')}<title>${i.dx.all.map(c=>c.name).join(', ')}</title></g>`).join('');
         if(i.dx.all.some(c=>c.parts.length||c.at.some(z=>z[0]!==k&&z[0].length===1)))return''}
       if(q[0]!==k||(!i&&!pick))return'';
-      const xs=a==='back'||a==='neck'?[100]:sidesOf(i||{},k).map(z=>z?200-q[1]:q[1]);
-      return xs.map(cx=>i?`<g data-a="${a}"><circle class="halo" cx="${cx}" cy="${q[2]}" r="13"/><circle class="pin" cx="${cx}" cy="${q[2]}" r="5.500"/><title>${E.AREAS[a]}</title></g>`:`<circle class="dot" data-a="${a}" cx="${cx}" cy="${q[2]}" r="5"><title>${E.AREAS[a]}</title></circle>`).join('')}).join('');
+      const xs=a==='back'||a==='neck'?[[100,'']]:sidesOf(i||{},k).map(z=>[z?200-q[1]:q[1],` data-l="${(k==='f')===!z?1:0}"`]);
+      return xs.map(([cx,l])=>i?`<g data-a="${a}"><circle class="halo" cx="${cx}" cy="${q[2]}" r="13"/><circle class="pin" cx="${cx}" cy="${q[2]}" r="5.500"/><title>${E.AREAS[a]}</title></g>`:`<circle class="dot" data-a="${a}"${l} cx="${cx}" cy="${q[2]}" r="5"><title>${E.AREAS[a]}</title></circle>`).join('')}).join('');
     return `<g transform="translate(${x} 0)">${half(0)}<g transform="translate(200 0) scale(-1 1)">${half(1)}</g>${spine}${pn}</g>`};
   return `<svg class="fig" viewBox="14 4 372 440" role="img" aria-label="Front and back of the body, ${layer==='d'?'deep':'surface'} muscles. Darker green muscles work harder, red marks sore structures.">${side(0,'f')}${side(200,'b')}<text x="100" y="440" text-anchor="middle" font-size="13" fill="var(--soft)">Front</text><text x="300" y="440" text-anchor="middle" font-size="13" fill="var(--soft)">Back</text></svg>`}
 const seg=l=>`<div class="seg" role="group" aria-label="Layer">${[['s','Surface'],['d','Deep'],['x','Deepest'],['b','Bones']].map(x=>`<button data-layer="${x[0]}" aria-pressed="${l===x[0]}">${x[1]}</button>`).join('')}</div>`;
@@ -126,19 +132,20 @@ const turns=`<div class="seg" role="group" aria-label="Turn the model">${[[0,'Fr
 let no3d=false,scene3=null;
 function body3(st,fallback,solo){
   if(no3d)return fallback(st.layer==='s'?'s':'d')+seg(st.layer==='s'?'s':'d');
-  st.sex=(S.draft||S.p||{}).sex;scene3=st;queueMicrotask(mount3);
+  st.sex=me().sex;scene3=st;queueMicrotask(mount3);
   return `<div class="b3w"><div class="b3"><p>Loading the anatomy…</p></div><button class="btn all${solo&&!st.area?' on':''}" data-do="whole">${st.area?'Reset view':'Whole body'}</button><div class="zm" role="group" aria-label="Zoom"><button data-zoom="1.6" aria-label="Zoom in">+</button><button data-zoom="0.625" aria-label="Zoom out">−</button></div></div><div class="segs"><span class="trn${solo?' on':''}">${turns}</span>${seg(st.layer)}</div>`}
 async function mount3(){const st=scene3,el=$('.b3');if(!el||!st)return;
   try{await Body3D.load(n=>{const p=$('.b3 p');if(p)p.textContent=`Loading the anatomy, ${Math.min(99,Math.round(n/23195))} %`});if(scene3===st)await Body3D.mount($('.b3')||el,st,picked,(f,z)=>{const w=$('.b3w');if(!w)return;w.classList.toggle('free',st.area?z:f);w.parentNode.querySelector('.trn')?.classList.toggle('free',f)})}
-  catch(e){no3d=true;if(S.as)azDraw();else if(S.draft)preview();else render()}}
+  catch(e){no3d=true;if(S.g)guide(true);else if(S.draft)preview();else render()}}
 function whole(){if(!no3d&&Body3D.reset)try{Body3D.reset()}catch(e){}if(S.as||S.draft||S.view!=='body')return;S.mus=null;S.part=null;S.layer=null;const y=scrollY;render();scrollTo(0,y);$('.b3 canvas')?.focus({preventScroll:true})}
 function picked(u){
   /* zoomed in by hand: choosing or leaving a muscle keeps the picture where it is */
   const hand=!no3d&&Body3D.isFree(),leave=()=>{if(!hand)return whole();S.keep=true;S.mus=null;S.part=null;const y=scrollY;render();scrollTo(0,y)};
   if(u.none){if(S.mus&&!S.as&&!S.draft)leave();return}
   if(u.vert||(S.as&&S.as.area==='back'&&P.LV.includes(u.mesh))){const r=$('#f-as-vert-'+(u.vert||u.mesh));if(r){r.checked=!r.checked;azRead('vert');azDraw()}return}
-  if(u.spot&&S.as){const r=$('#f-as-spot-'+u.spot);r.checked=!r.checked;azRead('spot');azDraw();return}
-  if(u.pin){if(S.draft){const c=$('#f-areas-'+u.pin);c.checked=!c.checked;readForm();formBits();preview()}else if(S.p){const i=plan.issues.find(x=>x.area===u.pin);if(i){startAs(i.id);render()}}return}
+  if(u.spot&&S.as){const r=$('#f-as-spot-'+u.spot);if(r){r.checked=!r.checked;azRead('spot');azDraw()}return}
+  if(S.g){if(S.g.step==='where'){const near=u.pin||M2A[An.M[u.mesh]?.g]||M2A[An.L[u.mesh]?.g]||An.L[u.mesh]?.g;if(E.AREAS[near])startArea(near,u.left)}return}
+  if(u.pin){if(S.p){const i=plan.issues.find(x=>x.area===u.pin);if(i){startAs(i.id);render()}}return}
   if(u.mesh&&S.p&&!S.as&&!S.draft){if(!(An.M[u.mesh]||An.L[u.mesh]||u.part)||(u.mesh===S.mus&&(u.part||null)===(S.part||null))){if(S.mus)leave();return}S.keep=hand;S.mus=u.mesh;S.part=u.part||null;S.layer=S.layer||scene3?.layer;if(S.view==='body'){const y=scrollY;render();scrollTo(0,y)}else go('body',u.mesh)}}
 /* Red marks the sore spot, not the whole muscle. Main causes are strong, those that are only possible are pale. */
 const isMain=(n,l)=>!n||/agree|^On your scan|^From /.test(l||'');
@@ -152,7 +159,7 @@ function soreParts(conds,lefts,out,labels={},ans={}){out.spots=out.spots||[];con
 const leftsOf=i=>!i.side||i.side==='both'?(['back','neck'].includes(i.area)?[false]:[false,true]):[i.side==='left'];
 const figure=(load,o={})=>{const l=S.layer||o.auto||'s',mx=o.max||4,st={layer:l,load:Object.fromEntries(Object.entries(load).map(([k,v])=>[k,v/mx])),sore:{},lines:[],pins:[],sel:o.sel||null,part:o.sel?S.part||null:null,keep:S.keep,label:'Body seen from the front and back. Darker green muscles work harder, red marks sore structures.'};
   (o.pins||[]).forEach(i=>{if(i.dx){soreParts(i.dx.all,leftsOf(i),st,i.dx.labels,i.dx.ans);if(i.area==='back')P.arr(i.dx.ans?.vert).forEach(v=>{st.sore[v]=.92;(st.vert=st.vert||[]).push(v)})}else leftsOf(i).forEach(left=>st.pins.push({area:i.area,left}));if(o.sel&&i.side==='left'&&i.dx?.all.some(c=>c.parts.includes(o.sel)))st.left=true});
-  if(o.pick)Object.keys(E.AREAS).filter(a=>!(o.pins||[]).some(i=>i.area===a)).forEach(area=>st.pins.push({area,off:true}));
+  if(o.pick)Object.keys(E.AREAS).filter(a=>!(o.pins||[]).some(i=>i.area===a)).forEach(area=>(['back','neck'].includes(area)?[false]:[false,true]).forEach(left=>st.pins.push({area,left,off:true})));
   return body3(st,lay=>fig(load,{...o,layer:lay}),!!o.sel)};
 const soreDeep=pins=>pins.some(i=>i.dx&&i.dx.all.some(c=>c.parts.some(An.isDeep)));
 /* close-up of a single muscle */
@@ -194,9 +201,9 @@ async function connect(){
       if(first){first=false;if(S.dirty&&S.p&&!S.demo){S.dirty=false;saveP();S.logs.forEach(l=>put(logDoc(l),l));return}}
       if(S.demo){S.saved=pr?{p:pr[1],logs:lg}:null;bar();return}
       if(pend||S.dirty)return;
-      if(!pr){if(S.p&&!S.draft){S.p=null;S.logs=[];mirror();render()}return}
-      const same=JSON.stringify([S.p,S.logs.length])===JSON.stringify([pr[1],lg.length]);S.p=pr[1];S.logs=lg;mirror();
-      if(!same&&!dlg.open&&!S.draft&&!S.as){compute();render()}
+      if(!pr){if(S.p&&!S.draft&&!S.g){S.p=null;S.logs=[];mirror();render()}return}
+      const same=JSON.stringify([S.p,S.logs.length])===JSON.stringify([pr[1],lg.length]);S.p=pr[1];S.logs=lg;mirror();if(S.g&&!S.g.add&&!S.g.again)dropStart();
+      if(!same&&!dlg.open&&!S.draft&&!S.g||!$('#nav a')&&!S.draft&&!S.g){compute();render()}
     },()=>{saveErr=true;bar()});
   }catch{}
 }
@@ -213,26 +220,22 @@ function demo(k){
   const logs=[];let n=0;
   for(;;){const s=E.flat(E.build(p,logs,t)).find(s=>s.date<t&&!s.log);if(!s)break;
     const at=E.parseD(s.date).getTime();logs.push(mkLog(p,s,{at,date:s.date,feel:['right','easy','right','right','hard'][n%5],kg:i=>KG[i.ex]?i.kg||KG[i.ex]:0,pains:Object.fromEntries(p.issues.map(i=>[i.id,pains[Math.min(pains.length-1,Math.floor(n/2))]]))}));n++}
-  S.saved=S.demo?S.saved:S.p?{p:S.p,logs:S.logs}:null;S.demo=k;S.p=p;S.logs=logs;S.draft=null;S.sid=null;S.mus=null;S.open=null;S.view='today';compute();go('today')}
+  S.saved=S.demo?S.saved:S.p?{p:S.p,logs:S.logs}:null;S.g=S.as=null;S.demo=k;S.p=p;S.logs=logs;S.draft=null;S.sid=null;S.mus=null;S.open=null;S.view='today';compute();go('today')}
 function mkLog(p,s,o){const snap=clone(s);delete snap.log;return{plan:p.id,sid:s.id,w:s.w,act:s.act,at:o.at,date:o.date,feel:o.feel,items:s.items.filter(i=>i.ex).map(i=>({ex:i.ex,kg:o.kg(i),reps:i.reps,rir:i.rir})),km:s.km||0,min:s.move||s.min,pains:o.pains||{},snap}}
 
 /* ---------- shell ---------- */
 const VIEWS={today:'Today',plan:'Plan',body:'Body',food:'Food',you:'You'};
-function compute(){plan=S.p?E.build(S.p,S.logs,today()):null}
-function go(v,mus){try{Body3D.reset()}catch(e){}S.keep=false;S.as=null;S.mus=mus||null;if(!mus)S.part=null;S.view=v;S.open=null;if(location.hash.slice(1)!==v)location.hash=v;render();scrollTo(0,0)}
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]&&(v!==S.view||S.as)){S.as=null;S.mus=null;S.view=v;S.sid=null;render();scrollTo(0,0)}});
+function compute(){if(S.p&&!S.p.health)Object.assign(S.p,stat(S.p));plan=S.p?E.build(S.p,S.logs,today()):null}
+function go(v,mus){try{Body3D.reset()}catch(e){}S.keep=false;S.as=null;S.g=null;S.mus=mus||null;if(!mus)S.part=null;S.view=v;S.open=null;if(location.hash.slice(1)!==v)location.hash=v;render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS[v]&&S.p&&!S.draft&&(!S.g||S.g.add)&&(v!==S.view||S.g)){S.as=S.g=null;S.mus=null;S.view=v;S.sid=null;render();scrollTo(0,0)}});
 function bar(){
   $('#bar').innerHTML=S.demo?`<div><span>Example person. Nothing here is saved.</span><button class="btn" data-do="${S.saved?'mine':'make'}">${S.saved?'Back to my plan':'Make my own'}</button></div>`:saveErr?'<div><span class="red">Your last change isn’t saved online yet. It’s kept in this browser.</span></div>':''}
 function render(){
-  bar();const has=S.p&&!S.draft;$('#nav').hidden=!has;
+  bar();if(!S.p&&!S.g&&!S.draft)S.g=newStart();const has=S.p&&!S.draft&&(!S.g||S.g.add);$('#nav').hidden=!has;
   $('#nav').innerHTML=has?Object.entries(VIEWS).map(([k,v])=>`<a href="#${k}"${k===S.view?' aria-current="page"':''}>${v}</a>`).join(''):'';
-  if(S.draft)return formView();if(!S.p)return welcome();
-  if(S.as)return assessView();
+  if(S.draft)return formView();if(S.g)return guide();
   if(S.p.flags?.length&&!S.p.cleared&&S.view!=='you')return holdView();
   ({today:todayView,plan:planView,body:bodyView,food:foodView,you:youView})[S.view]()}
-function welcome(){
-  const ex=An.load(E.flat(E.build({...PEOPLE.marathon[2](),id:'x',start:today()},[],today())).slice(0,3));
-  main.innerHTML=`<div class="split"><div class="fixfig">${figure(ex,{max:6,pins:[{area:'knee',side:'right'}]})}</div><div class="stackv" style="gap:22px;align-content:center"><h1>One plan for training and rehab</h1><p>Pick a goal and what you like doing, and mark where it hurts. You get a full plan, week by week, with rehab built in. Every session you log adjusts the ones ahead.</p><div><button class="btn go" data-do="make">Make my plan</button></div><div class="ppl"><h3 style="padding:14px 0 4px">Or look at an example first</h3>${Object.entries(PEOPLE).map(([k,v])=>`<button data-demo="${k}"><b>${v[0]}</b><span class="soft sm">${v[1]}</span></button>`).join('')}</div></div></div>`}
 
 const FLAGS={heart:['Chest pain, fainting or unusual breathlessness when active',1],med:['A heart condition, pregnancy or recent surgery, and nobody has cleared you to train',0],
  cauda:['Numbness around the genitals or inner thighs, new bladder or bowel trouble, or weakness in both legs',1,['back']],
@@ -241,8 +244,9 @@ const FLAGS={heart:['Chest pain, fainting or unusual breathlessness when active'
  trauma:['Severe pain or swelling after a fall or a twist, or you can’t put weight on it',0,'any'],ill:['Fever, unexplained weight loss, or constant pain at night along with the sore spot',0,'any']};
 const flagSet=ars=>Object.entries(FLAGS).filter(([k,f])=>!f[2]||(f[2]==='any'?ars.length:f[2].some(a=>ars.includes(a))));
 const ticks=(ars,on=[],only)=>flagSet(ars).filter(([k,f])=>!only||f[2]).map(([k,f])=>`<label class="tick"><input type="checkbox" name="flag" id="fl-${k}" value="${k}"${on.includes(k)?' checked':''}><span>${f[0]}</span></label>`).join('');
-function holdView(){const urg=S.p.flags.some(f=>FLAGS[f]?.[1]);
-  main.innerHTML=`<div class="stackv" style="padding-top:36px;gap:20px;max-width:680px"><h1>${urg?'Get medical help before you train':'Get checked before you start'}</h1>${urg?'<p><b class="red">Call for urgent help now if this is happening today.</b> In Norway call 113 in an emergency, or 116 117 for out-of-hours care. Elsewhere in Europe, call 112.</p>':'<p>See a doctor or physiotherapist first. They can examine you, which this app can’t.</p>'}<p>You marked:</p><ul style="margin:0;padding-left:20px">${S.p.flags.map(f=>`<li>${FLAGS[f][0]}</li>`).join('')}</ul><p>Your plan is paused, not lost.</p><div class="row"><button class="btn" data-do="cleared">A health professional has cleared me</button><button class="btn" data-do="edit">I marked this by mistake</button></div></div>`}
+function holdHtml(flags,start){const urg=flags.some(f=>FLAGS[f]?.[1]);
+  return `<div class="stackv" style="padding-top:36px;gap:20px;max-width:680px"><h1 tabindex="-1">${urg?'Get medical help before you train':'Get checked before you start'}</h1>${urg?'<p><b class="red">Call for urgent help now if this is happening today.</b> In Norway call 113 in an emergency, or 116 117 for out-of-hours care. Elsewhere in Europe, call 112.</p>':'<p>See a doctor or physiotherapist first. They can examine you, which this app can’t.</p>'}<p>You marked:</p><ul style="margin:0;padding-left:20px">${flags.map(f=>`<li>${FLAGS[f][0]}</li>`).join('')}</ul>${start?'':'<p>Your plan is paused, not lost.</p>'}<div class="row"><button class="btn" data-do="cleared">A health professional has cleared me</button><button class="btn" data-do="${start?'unflag':'edit'}">I marked this by mistake</button></div></div>`}
+function holdView(){main.innerHTML=holdHtml(S.p.flags)}
 
 /* ---------- today ---------- */
 function curSession(){const t=today(),all=E.flat(plan);return all.find(s=>s.id===S.sid)||all.find(s=>s.date===t)||all.find(s=>s.date>t&&!s.log)||all[all.length-1]}
@@ -349,53 +353,93 @@ function foodView(){
   <section class="b stackv"><h2>Keep it simple</h2><p>Spread protein over the day. Eat carbs before and after your hardest sessions. Drink to thirst. For anything over 90 minutes, take 30–60 g of carbs an hour while you go.</p><p class="soft sm">These are general starting points for healthy adults. If you’re pregnant, have diabetes or kidney disease, or have a difficult relationship with food, get advice from a doctor or dietitian instead.</p></section>`}
 
 /* ---------- form ---------- */
-const newDraft=()=>({goal:'feel',race:'10k',raceDate:E.addD(today(),84),acts:['weights','run'],days:[1,3,6],minutes:45,level:1,gear:'gym',longest:3,weight:'',weeks:14,issues:[],flags:[]});
+const newDraft=()=>({goal:'feel',race:'10k',raceDate:E.addD(today(),84),acts:['weights','run'],days:[1,3,6],minutes:45,level:1,gear:'gym',longest:3,weight:'',weeks:14,issues:[],flags:[],health:[],day:[]});
 const chips=(name,type,opts,on)=>`<div class="ch">${opts.map(([v,l])=>`<label><input type="${type}" name="${name}" id="f-${name}-${v}" value="${v}"${(Array.isArray(on)?on.map(String):[String(on)]).includes(String(v))?' checked':''}>${l}</label>`).join('')}</div>`;
 const sexQ=(n,v)=>chips(n,'radio',[['f','Woman'],['m','Man'],['x','Rather not say']],v||'');
-const bornQ=(id,v)=>`<div class="two"><label for="${id}">Year of birth, optional<input type="number" inputmode="numeric" id="${id}" name="born" min="1920" max="${new Date().getFullYear()-18}" value="${v||''}"></label></div>`;
 const who=p=>({sex:p?.sex,age:p?.born?new Date().getFullYear()-p.born:null});
-function formHtml(d,edit){return `<form class="big" id="pf">
- <fieldset><legend>What do you want?</legend>${chips('goal','radio',Object.entries(E.GOALS),d.goal)}<div class="stackv" id="racebox">${chips('race','radio',[['5k','5 km'],['10k','10 km'],['half','Half marathon'],['marathon','Marathon']],d.race)}<div class="two"><label for="f-raceDate">Race date<input type="date" id="f-raceDate" name="raceDate" value="${d.raceDate||''}" min="${E.addD(today(),14)}"></label></div></div></fieldset>
+/* what stays the same from injury to injury, asked once */
+const ctx=id=>P.CTX.find(x=>x.id===id);
+const stat=p=>({health:p.health||[...new Set((p.issues||[]).flatMap(i=>P.arr(i.dx?.ans?.health)))],day:p.day||[...new Set((p.issues||[]).flatMap(i=>P.arr(i.dx?.ans?.day)))]});
+const youHtml=d=>`<div class="q" role="group" aria-label="Sex"><b>Sex</b>${sexQ('sex',d.sex)}</div>
+ <div class="two yr"><label for="f-born"><b>Year of birth</b><input type="number" inputmode="numeric" id="f-born" name="born" min="1920" max="${new Date().getFullYear()-18}" value="${d.born||''}"></label><label for="f-weight"><b>Weight in kg, optional</b><input type="number" inputmode="decimal" id="f-weight" name="weight" min="30" max="250" step="0.5" value="${d.weight||''}" aria-describedby="wh"></label></div><p class="soft sm" id="wh" style="margin-top:-12px">Weight is only used for food amounts.</p>
+ <div class="q" role="group" aria-label="A normal day"><b>A normal day</b>${chips('day','checkbox',ctx('day').o.map(o=>[o[0],o[1]]),d.day||[])}</div>
+ <div class="q" role="group" aria-label="Conditions that change what’s likely"><b>Conditions that change what’s likely</b><span class="soft sm">Leave blank if none, or if you’d rather not say.</span>${chips('health','checkbox',ctx('health').o.filter(o=>o[0]!=='no'&&!(o[3]==='f'&&d.sex==='m')).map(o=>[o[0],o[1]]),d.health||[])}</div>`;
+const setupHtml=d=>`<fieldset><legend>What do you want?</legend>${chips('goal','radio',Object.entries(E.GOALS),d.goal)}<div class="stackv" id="racebox">${chips('race','radio',[['5k','5 km'],['10k','10 km'],['half','Half marathon'],['marathon','Marathon']],d.race)}<div class="two"><label for="f-raceDate">Race date<input type="date" id="f-raceDate" name="raceDate" value="${d.raceDate||''}" min="${E.addD(today(),14)}"></label></div></div></fieldset>
  <fieldset><legend>What do you like doing?</legend>${chips('acts','checkbox',Object.entries(E.ACTS).map(([k,a])=>[k,a.name]),d.acts)}<div class="two" id="runbox"><label for="f-longest">Longest run in the past month, km<input type="number" inputmode="decimal" id="f-longest" name="longest" min="0" max="60" step="0.5" value="${d.longest??''}"></label></div></fieldset>
  <fieldset><legend>Which days?</legend>${chips('days','checkbox',[1,2,3,4,5,6,0].map(x=>[x,E.DOW[x]]),d.days)}${chips('minutes','radio',[[30,'30 min'],[45,'45 min'],[60,'60 min'],[75,'75 min']],d.minutes)}</fieldset>
- <fieldset><legend>Where are you starting from?</legend>${chips('level','radio',E.LEVELS.map((l,i)=>[i,l]),d.level)}${chips('gear','radio',[['gym','Gym'],['home','Dumbbells at home'],['none','No equipment']],d.gear)}</fieldset>
- <fieldset><legend>About you</legend><p class="soft">Changes the body model and which injuries I think are likely.</p>${sexQ('sex',d.sex)}${bornQ('f-born',d.born)}</fieldset>
- <fieldset><legend>Does anything hurt?</legend><p class="soft">Choose here or tap the body.</p>${chips('areas','checkbox',Object.entries(E.AREAS),d.issues.filter(i=>!i.done).map(i=>i.area))}<div class="stackv" id="issbox"></div></fieldset>
- <fieldset><legend>Do any of these apply?</legend><div id="flagbox"></div></fieldset>
- <fieldset><legend>Body weight</legend><div class="two"><label for="f-weight">Kilograms, optional. Only used for food amounts.<input type="number" inputmode="decimal" id="f-weight" name="weight" min="30" max="250" step="0.5" value="${d.weight||''}"></label></div></fieldset>
- <div class="stackv"><p class="red" id="ferr" role="alert" hidden></p><div class="row"><button class="btn go">${edit?'Save changes':'Create my plan'}</button><button type="button" class="btn" data-do="cancel">Cancel</button></div><p class="soft sm">For adults. This is general guidance and doesn’t replace a doctor or physiotherapist. Your answers are private to you.</p></div></form>`}
+ <fieldset><legend>Where are you starting from?</legend>${chips('level','radio',E.LEVELS.map((l,i)=>[i,l]),d.level)}${chips('gear','radio',[['gym','Gym'],['home','Dumbbells at home'],['none','No equipment']],d.gear)}</fieldset>`;
+function formHtml(d,edit){return `<form class="big" id="pf">
+ ${edit?`<div class="stackv" style="gap:22px"><h2>About you</h2>${youHtml(d)}</div>`:''}${setupHtml(d)}
+ ${edit?`<fieldset><legend>Do any of these apply?</legend><div id="flagbox">${ticks(active(d).map(i=>i.area),d.flags)}</div></fieldset>`:''}
+ <div class="stackv"><p class="red" id="ferr" role="alert" hidden></p><div class="row"><button class="btn go">${edit?'Save changes':'Create my plan'}</button>${edit?'<button type="button" class="btn" data-do="cancel">Cancel</button>':''}</div>${edit?'':ADULT}</div></form>`}
+const ADULT='<p class="soft sm">For adults. This is general guidance and doesn’t replace a doctor or physiotherapist. Your answers are private to you.</p>';
 const okBorn=v=>{const y=+v;return y>=1920&&y<=new Date().getFullYear()-18?y:''};
-function readForm(){const f=$('#pf'),d=S.draft,v=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
-  Object.assign(d,{goal:v('goal')[0],race:v('race')[0],raceDate:$('#f-raceDate').value,acts:v('acts'),longest:+$('#f-longest').value||0,days:v('days').map(Number),minutes:+v('minutes')[0],level:+v('level')[0],gear:v('gear')[0],sex:v('sex')[0]||'',born:okBorn($('#f-born').value),weight:+$('#f-weight').value||'',flags:v('flag')});
-  const ar=v('areas');ar.forEach(a=>{const o=d.issues.find(i=>i.area===a);if(!o)d.issues.push({id:a+Date.now().toString(36),area:a,side:'both',checks:[{t:Date.now(),p:4}]});else o.done=false});
-  d.issues=d.issues.filter(i=>ar.includes(i.area)||(d.edit&&S.p.issues.some(z=>z.id===i.id)));d.issues.forEach(i=>{if(!ar.includes(i.area))i.done=true})}
+const picks=(f,n)=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
+function readYou(f,d){if(!f.querySelector('#f-born'))return;Object.assign(d,{sex:picks(f,'sex')[0]||'',born:okBorn($('#f-born').value),weight:+$('#f-weight').value||'',day:picks(f,'day'),health:picks(f,'health')})}
+function readForm(){const f=$('#pf'),d=S.draft,v=n=>picks(f,n);readYou(f,d);
+  Object.assign(d,{goal:v('goal')[0],race:v('race')[0],raceDate:$('#f-raceDate').value,acts:v('acts'),longest:+$('#f-longest').value||0,days:v('days').map(Number),minutes:+v('minutes')[0],level:+v('level')[0],gear:v('gear')[0]});if($('#flagbox'))d.flags=v('flag')}
 const active=d=>d.issues.filter(i=>!i.done);
 const lastP=(i,d)=>E.painNow(i,d.edit?S.logs:[]);
-function formBits(){const d=S.draft,act=active(d);$('#racebox').hidden=d.goal!=='race';$('#runbox').hidden=!(d.goal==='race'||d.acts.includes('run'));
-  const key=act.map(i=>i.id).join();if($('#issbox').dataset.k!==key){$('#issbox').dataset.k=key;$('#issbox').innerHTML=act.map(i=>`<div class="iss">${slider('dp-'+i.id,lastP(i,d),E.AREAS[i.area])}${['back','neck'].includes(i.area)?'':chips('side-'+i.id,'radio',[['left','Left'],['right','Right'],['both','Both']],i.side)}</div>`).join('')}
-  const fk=flagSet(act.map(i=>i.area)).map(x=>x[0]).join();if($('#flagbox').dataset.k!==fk){$('#flagbox').dataset.k=fk;$('#flagbox').innerHTML=ticks(act.map(i=>i.area),d.flags)}}
+function formBits(){const d=S.draft;$('#racebox').hidden=d.goal!=='race';$('#runbox').hidden=!(d.goal==='race'||d.acts.includes('run'))}
 /* the form holds raw saved diagnoses; the figure needs the ones the planner has filled in */
 const draftPins=(d,iss)=>active(d).map(i=>{const x=(iss||[]).find(z=>z.id===i.id);return{...i,dx:x?.dx?.all?x.dx:null}});
-function preview(){const d=S.draft;if(!d.days.length){$('#pv').innerHTML=figure({},{pick:true,pins:draftPins(d,plan?.issues)})+'<p class="cap soft sm">Choose at least one day.</p>';return}
+function preview(){const d=S.draft;if(!d.days.length){$('#pv').innerHTML=figure({},{pins:draftPins(d,plan?.issues)})+'<p class="cap soft sm">Choose at least one day.</p>';return}
   const pl=E.build({...d,id:'draft',start:d.edit?S.p.start:today()},d.edit?S.logs.map(l=>({...l,plan:'draft'})):[],today()),w=pl.weeks[cl(pl.nowW,0,pl.W-1)],load=An.load(w.sessions);
-  $('#pv').innerHTML=figure(load,{max:Math.max(5,...Object.values(load)),pins:draftPins(d,pl.issues).filter(i=>lastP(i,d)>0),pick:true})+`<p class="cap sm"><b>Week ${w.w+1}:</b> <span class="soft">${w.sessions.map(s=>E.DOW[E.parseD(s.date).getDay()]+' '+lowT(s.title)).join(', ')}</span></p>`+pl.warnings.filter(x=>x.startsWith('At a safe')).map(x=>`<p class="cap sm red">${x}</p>`).join('')}
-function formView(){const d=S.draft;main.innerHTML=`<div class="split"><div class="fixfig" id="pv"></div><div class="stackv" style="gap:32px"><h1>${d.edit?'Change your plan':'Make your plan'}</h1>${formHtml(d,d.edit)}</div></div>`;formBits();preview()}
+  $('#pv').innerHTML=figure(load,{max:Math.max(5,...Object.values(load)),pins:draftPins(d,pl.issues).filter(i=>lastP(i,d)>0)})+`<p class="cap sm"><b>Week ${w.w+1}:</b> <span class="soft">${w.sessions.map(s=>E.DOW[E.parseD(s.date).getDay()]+' '+lowT(s.title)).join(', ')}</span></p>`+pl.warnings.filter(x=>x.startsWith('At a safe')).map(x=>`<p class="cap sm red">${x}</p>`).join('')}
+function formView(){const d=S.draft;main.innerHTML=`<div class="split"><div class="fixfig${d.edit?'':' pf0'}" id="pv"></div><div class="stackv" style="gap:32px">${d.edit?'':gTop(.95)}<h1 tabindex="-1">${d.edit?'Change your plan':'Now, your training'}</h1>${formHtml(d,d.edit)}</div></div>`;formBits();preview()}
 function submitForm(){readForm();const d=S.draft,e=$('#ferr'),bad=!d.days.length?'Choose at least one training day.':!d.acts.length&&d.goal!=='race'?'Choose at least one activity you like.':d.goal==='race'&&(!d.raceDate||d.raceDate<E.addD(today(),14))?'Choose a race date at least two weeks away.':d.goal==='race'&&d.raceDate>E.addD(today(),280)?'Choose a race date within 40 weeks. For a later race, start with a general plan.':'';
   if(bad){e.textContent=bad;e.hidden=false;return}
-  const edit=d.edit,old=plan;delete d.edit;if(JSON.stringify(d.flags)!==JSON.stringify(S.p?.flags))d.cleared=false;
+  const edit=d.edit,old=plan;delete d.edit;if(edit&&JSON.stringify(d.flags)!==JSON.stringify(S.p?.flags))d.cleared=false;
   if(edit){S.p={...S.p,...d}}else{if(S.demo){S.demo=null}else S.logs.forEach(l=>put(logDoc(l),null));S.p={...d,id:'p'+Date.now().toString(36),start:today(),swaps:{}};S.logs=[]}
-  S.draft=null;S.sid=null;S.mus=null;saveP();compute();go(edit?'plan':'today');if(edit&&old)showChanges(old,'Plan updated')}
+  S.draft=null;S.sid=null;S.mus=null;dropStart();saveP();compute();go(edit?'plan':'today');if(edit&&old)showChanges(old,'Plan updated')}
 
 /* ---------- physio check ---------- */
-function startAs(id){const i=S.p.issues.find(x=>x.id===id),inc={};(i.dx?.more||[]).forEach(m=>inc[m]=true);(i.dx?.off||[]).forEach(m=>inc[m]=false);const ans=clone(i.dx?.ans||{}),du=durOf(i.since);if(du)ans.dur=du;ans.scan=P.arr(ans.scan).flatMap(v=>P.byId[v]?.split?P.byId[v].parts.map(p=>v+':'+p):[v]);S.layer=null;S.as={iid:id,area:i.area,side:i.side,inc,ans};scrollTo(0,0)}
+function startAs(id){const i=S.p.issues.find(x=>x.id===id);S.layer=null;
+  if(!i.dx){S.g={step:'spot',p:S.p,add:true,hist:[]};S.as={iid:id,area:i.area,side:i.side,inc:{},ans:{},asked:[],pain:lastP(i,{edit:true})}}
+  else{const inc={};(i.dx.more||[]).forEach(m=>inc[m]=true);(i.dx.off||[]).forEach(m=>inc[m]=false);const ans=clone(i.dx.ans||{}),du=durOf(i.since);if(du)ans.dur=du;ans.scan=P.arr(ans.scan).flatMap(v=>P.byId[v]?.split?P.byId[v].parts.map(p=>v+':'+p):[v]);S.g={step:'result',p:S.p,add:true,again:true,hist:[]};S.as={iid:id,area:i.area,side:i.side,inc,ans,asked:[]}}
+  scrollTo(0,0)}
 const seen=(x,s)=>(!x.areas||x.areas.includes(s.area))&&(!x.only||x.only(s.ans));
 const azRead=id=>{const v=$$(`#azform [name="as-${id}"]:checked`).map(x=>x.value);S.as.ans[id]=P.MULTI.has(id)||['scan','sus','vert'].includes(id)?v:v[0]};
 /* age questions answer themselves when the year of birth is known */
-const ageOut=x=>{const a=who(S.p).age;if(!a||!['old','stiff'].includes(x.id)||(x.id==='stiff'&&S.as.area!=='knee'))return false;const back=S.as.area==='back',v=a>=(back?60:45);if(back||!v){S.as.ans[x.id]=v?'y':'n';return true}return false};
-function assessView(){const s=S.as,A=P.A[s.area],q=x=>{const m=P.MULTI.has(x.id);return `<div class="q" role="group" aria-label="${x.q}"><b>${x.q}</b>${m?'<span class="soft sm">Choose all that fit.</span>':''}${chips('as-'+x.id,m?'checkbox':'radio',x.o.filter(o=>!(o[3]==='f'&&S.p.sex==='m')).map(o=>[o[0],o[1]]),m?P.arr(s.ans[x.id]):s.ans[x.id]||'')}</div>`},
-  ext=(id,t)=>`<div class="q" role="group" aria-label="${t}"><b>${t}</b>${chips('as-'+id,'checkbox',id==='scan'?A.conds.flatMap(c=>c.split?c.parts.map(p=>[c.id+':'+p,An.M[p].name]):[[c.id,c.name]]):A.conds.map(c=>[c.id,c.name]),P.arr(s.ans[id]))}</div>`;
-  main.innerHTML=`<div class="split"><div class="fixfig" id="azfig"></div><div class="stackv" style="gap:28px"><div class="stackv"><h1>What’s wrong with your ${low(E.AREAS[s.area])}?</h1><p class="soft">Answer what you can. It can be more than one thing.</p></div>
-  <form id="azform">${S.p.sex&&S.p.born?'':`<div class="q"><b>About you</b><span class="soft sm">Some injuries are more common in women, in men or at a certain age.</span>${S.p.sex?'':sexQ('me-sex')}${S.p.born?'':bornQ('me-born')}</div>`}${q(A.spotQ)}<div class="stackv" style="gap:4px;padding-top:8px"><h2>What others have found</h2><p class="soft">If you already know what it is, such as a torn ligament, choose it here. Skip this if you haven’t been examined.</p></div>${ext('scan','Did a scan show any of these?')}${ext('sus','Has a physio or doctor said any of these?')}<div class="stackv" style="gap:4px;padding-top:8px"><h2>Your background</h2><p class="soft">How it came about often says as much as where it hurts.</p></div>${P.CTX.filter(x=>!x.areas||x.areas.includes(s.area)).map(x=>`<div data-ctx="${x.id}"${seen(x,s)?'':' hidden'}>${q(x)}</div>`).join('')}<div class="stackv" style="gap:4px;padding-top:8px"><h2>How it feels</h2></div>${A.qs.filter(x=>!x.test&&!ageOut(x)).map(q).join('')}${s.area==='back'?`<div class="q" role="group" aria-label="Which vertebra"><b>Can you point to the vertebra?</b><span class="soft sm">Tap it on the drawing or choose here. Run a finger down your spine: L5 is the last bump before the flat bone between your buttocks. A line between the tops of your hip bones usually crosses near L3 to L4. It’s easy to be one level off.</span>${chips('as-vert','checkbox',P.LV.map(x=>[x,x.toUpperCase()]),P.arr(s.ans.vert))}</div>`:''}<div class="stackv" style="gap:4px;padding-top:8px"><h2>Quick tests</h2><p class="soft">Move slowly, and stop if it gets sharp. Skip anything you’re unsure about.</p></div>${A.qs.filter(x=>x.test).map(q).join('')}</form><div id="azres"></div></div></div>`;azDraw()}
+const ageOut=x=>{const s=S.as,a=who(me()).age;if(!a||!['old','stiff'].includes(x.id)||(x.id==='stiff'&&s.area!=='knee'))return false;const back=s.area==='back',v=a>=(back?60:45);if(back||!v){s.ans[x.id]=v?'y':'n';return true}return false};
+const full=s=>({...s.ans,health:me().health||[],day:me().day||[]});
+const judge=s=>{const r=P.assess(s.area,full(s),s.inc,who(me()));if(S.g?.step==='result')r.ready=true;return r};
+/* ---------- guided start: who you are, where it hurts, a few questions, an opinion, a plan ---------- */
+const LG='bodyplan.start';
+function newStart(){try{const m=JSON.parse(localStorage.getItem(LG)||'null');if(m?.g?.p&&!S.demo){S.as=m.as;return m.g}}catch{}return{step:'you',p:newDraft(),hist:[]}}
+function dropStart(){S.g=S.as=null;S.g0=null;try{localStorage.removeItem(LG)}catch{}}
+const keepStart=()=>{if(!S.g.add&&!S.demo)try{localStorage.setItem(LG,JSON.stringify({g:S.g,as:S.as}))}catch{}};
+function step(n){S.g.hist.push([S.g.step,S.g.q||null]);S.g.step=n;S.g.q=null;if(n==='q'){const s=S.as,q=pickQ();if(!q){S.g.step='result'}else S.g.q=q.id}S.layer=null;guide();scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}
+function pickQ(){const s=S.as,A=P.A[s.area];const auto=A.qs.filter(x=>ageOut(x)).map(x=>x.id);return P.next(s.area,full(s),s.inc,who(me()),[...s.asked,...auto])}
+function back(){const h=S.g.hist.pop();if(!h){if(S.g.add){S.g=S.as=null;render()}return}[S.g.step,S.g.q]=h;if(S.g.q)S.as.asked=S.as.asked.filter(x=>x!==S.g.q);if(S.g.step==='where')S.as=null;S.layer=null;guide();scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}
+const mine=()=>(S.g.add?S.p.issues:S.g.p.issues).filter(i=>!i.done);
+function startArea(a,left){const i=mine().find(x=>x.area===a);if(i){if(S.g.add){startAs(i.id);return render()}S.g.p.issues=S.g.p.issues.filter(x=>x!==i)}
+  S.as={iid:null,area:a,side:['back','neck'].includes(a)?'both':left==null?'':left?'left':'right',inc:{},ans:{},asked:[],pain:4};step('spot')}
+const gTop=f=>`<div class="gt"><button type="button" class="btn" data-do="gback" aria-label="Back">‹</button><i><u style="width:${Math.round(f*100)}%"></u></i>${S.g?.add?'<button type="button" class="btn" data-do="gquit" aria-label="Close">×</button>':''}</div>`;
+const extQ=(id,t)=>{const s=S.as,A=P.A[s.area];return `<div class="q" role="group" aria-label="${t}"><b>${t}</b>${chips('as-'+id,'checkbox',id==='scan'?A.conds.flatMap(c=>c.split?c.parts.map(p=>[c.id+':'+p,An.M[p].name]):[[c.id,c.name]]):A.conds.map(c=>[c.id,c.name]),P.arr(s.ans[id]))}</div>`};
+const vertQ=()=>`<div class="q" role="group" aria-label="Which vertebra"><b>Can you point to the vertebra?</b><span class="soft sm">Tap it on the drawing or choose here. Run a finger down your spine: L5 is the last bump before the flat bone between your buttocks. A line between the tops of your hip bones usually crosses near L3 to L4. It’s easy to be one level off.</span>${chips('as-vert','checkbox',P.LV.map(x=>[x,x.toUpperCase()]),P.arr(S.as.ans.vert))}</div>`;
+const SIDED=a=>!['back','neck'].includes(a);
+function guide(redraw){const g=S.g,s=S.as;keepStart();
+  if(g.step==='hold'){main.innerHTML=holdHtml(g.p.flags,true);return}
+  if(g.step==='you'){const d=g.p;main.innerHTML=`<div class="gone"><div class="stackv" style="gap:10px"><h1 tabindex="-1">Find out what hurts, then train around it</h1><p class="soft">First a little about you. Then you tap where it hurts, answer a few questions, and get a plan built on the result. It takes about two minutes.</p></div>
+    <form id="gy" class="stackv" style="gap:26px">${youHtml(d)}<div class="q"><b>Do any of these apply?</b><div>${ticks([],d.flags)}</div></div><div><button class="btn go wide">Next</button></div>${ADULT}</form>
+    <details class="reg"><summary>See an example first</summary><div class="ppl">${Object.entries(PEOPLE).map(([k,v])=>`<button data-demo="${k}"><b>${v[0]}</b><span class="soft sm">${v[1]}</span></button>`).join('')}</div></details></div>`;return}
+  if(g.step==='where'){const has=mine(),pins=(g.add?plan.issues:has.map(i=>({...i,dx:null})));
+    main.innerHTML=`<div class="split"><div class="fixfig wh">${figure({},{pick:true,pins})}</div><div class="stackv" style="gap:22px">${gTop(has.length&&!g.add?.9:.2)}<h1 tabindex="-1">${has.length?'What else hurts?':'Where does it hurt?'}</h1>${!g.add&&has.length?'<div><button class="btn go wide" data-do="gplan">Nothing else, build my plan</button></div>':''}<p class="soft">Tap the body or choose here.</p><div class="ch">${Object.entries(E.AREAS).filter(([a])=>!has.some(i=>i.area===a)).map(([a,n])=>`<button type="button" class="cb" data-area="${a}">${n}</button>`).join('')}</div>${g.add||has.length?'':'<div><button class="btn" data-do="gplan">Nothing hurts, just plan my training</button></div>'}</div></div>`;return}
+  if(!$('#gq')||!$('#azfig')){main.innerHTML='<div class="split gd"><div class="fixfig" id="azfig"></div><div id="gq" class="stackv" style="gap:22px;align-content:start"></div></div>'}
+    if(!(redraw&&g.step!=='result'))$('#gq').innerHTML=({spot:spotStep,pain:painStep,q:askStep,result:resultStep})[g.step]();
+  azDraw()}
+function spotStep(){const s=S.as,A=P.A[s.area];return `${gTop(.35)}<h1 tabindex="-1">Point to the exact spot</h1><p class="soft">Tap every dot where it hurts, or choose here.</p>
+  <form id="azform" class="stackv" style="gap:22px">${chips('as-spot','checkbox',A.spotQ.o.map(o=>[o[0],o[1]]),P.arr(s.ans.spot))}${SIDED(s.area)?`<div class="q" role="group" aria-label="Which side?"><b>Which side?</b>${chips('gside','radio',[['left','Left'],['right','Right'],['both','Both']],s.side)}</div>`:''}
+  ${s.area==='back'?`<details class="reg"><summary>I can point to a vertebra</summary>${vertQ()}</details>`:''}<details class="reg"${P.arr(s.ans.scan).length+P.arr(s.ans.sus).length?' open':''}><summary>I’ve already had it examined</summary><div class="stackv" style="gap:18px;padding-bottom:12px">${extQ('scan','Did a scan show any of these?')}${extQ('sus','Has a physio or doctor said any of these?')}</div></details></form>
+  <div><button class="btn go wide" data-do="gspot" id="gnext">Next</button></div>`}
+function painStep(){const s=S.as;return `${gTop(.45)}<h1 tabindex="-1">How bad is it?</h1><form id="azform" class="stackv" style="gap:26px">${slider('g-pain',s.pain,'Pain right now')}<div class="q" role="group" aria-label="${ctx('dur').q}"><b>${ctx('dur').q}</b>${chips('as-dur','radio',ctx('dur').o.map(o=>[o[0],o[1]]),s.ans.dur||'')}</div><div class="q"><b>Do any of these apply?</b><div>${ticks([s.area],[],true)}</div></div></form><div><button class="btn go wide" data-do="gpain">Next</button></div>`}
+function askStep(){const s=S.as,x=P.A[s.area].qs.find(q=>q.id===S.g.q),m=P.MULTI.has(x.id),n=s.asked.length,on=P.arr(s.ans[x.id]);
+  return `${gTop(.5+.4*(1-Math.pow(.78,n)))}<div class="stackv" style="gap:6px">${x.test?'<p class="soft sm">Quick test. Move slowly, and stop if it gets sharp.</p>':''}<h1 tabindex="-1" class="qh">${x.q}</h1>${m?'<p class="soft">Choose all that fit.</p>':''}</div><div class="opts" role="group" aria-label="${x.q}">${x.o.filter(o=>!(m&&o[0]==='u')).map(o=>`<button type="button" data-ans="${o[0]}" aria-pressed="${on.includes(o[0])}">${o[1]}</button>`).join('')}</div><div class="row">${m?'<button class="btn go wide" data-do="gmulti">Next</button>':''}${n>=4?'<button class="btn" data-do="gopinion">Show my result now</button>':''}</div>`}
+/* the full list of questions, for anyone who wants a sharper opinion */
+function moreQ(){const s=S.as,A=P.A[s.area],q=x=>{const m=P.MULTI.has(x.id);return `<div class="q" role="group" aria-label="${x.q}"><b>${x.q}</b>${m?'<span class="soft sm">Choose all that fit.</span>':''}${chips('as-'+x.id,m?'checkbox':'radio',x.o.map(o=>[o[0],o[1]]),m?P.arr(s.ans[x.id]):s.ans[x.id]||'')}</div>`};
+  return `<form id="azform">${q(A.spotQ)}${extQ('scan','Did a scan show any of these?')}${extQ('sus','Has a physio or doctor said any of these?')}${P.CTX.filter(x=>!['health','day'].includes(x.id)&&(!x.areas||x.areas.includes(s.area))).map(x=>`<div data-ctx="${x.id}"${seen(x,s)?'':' hidden'}>${q(x)}</div>`).join('')}${A.qs.filter(x=>!x.test&&!ageOut(x)).map(q).join('')}${s.area==='back'?vertQ():''}<div class="stackv" style="gap:4px;padding-top:8px"><h2>Quick tests</h2><p class="soft">Move slowly, and stop if it gets sharp. Skip anything you’re unsure about.</p></div>${A.qs.filter(x=>x.test).map(q).join('')}</form>`}
+function resultStep(){return `${gTop(S.g.again?1:.9)}<div id="azres"></div><details class="reg" id="azmore"><summary>Change or add answers</summary><p class="soft sm" style="padding-bottom:18px">The more you answer, the sharper my opinion gets. It updates as you go.</p>${moreQ()}</details>`}
 /* how bad it is and where it sits */
 function damQ(x,a){const id=x.c.id;
   if(x.c.fx){const b=P.boneOf(id,a),d=a.dam?.[id];return `<div class="q"><b>Which bone is it?</b>${chips('as-bone-'+id,'radio',P.FX[x.c.area].bones.map(z=>[z[0],cap(z[1])]),b?.[0]||'')}</div>${b?.[0]==='vert'?`<p class="soft">Tap the vertebra on the model. If you know the type of fracture, choose it under “Has anyone found something wrong with a vertebra?” instead.</p>`:''}${b&&P.LONG.has(b[0])?`<div class="q"><b>Where on the bone?</b>${chips('as-zone-'+id,'radio',[['top','Upper end'],['mid','Middle'],['low','Lower end'],['u','Not sure']],a.zone?.[id]||'')}</div>`:''}<div class="q"><b>What kind of break is it?</b>${chips('as-dam-'+id,'radio',[...Object.entries(P.FXDAM),['u','Don’t know']],d||'')}</div><div><label for="dt-${id}"><b>${d==='op'?'When was the operation?':'When did it happen?'}</b></label><input type="date" id="dt-${id}" name="as-date-${id}" max="${today()}" value="${a.date?.[id]||''}" style="width:100%"></div>`}
@@ -404,27 +448,33 @@ function damQ(x,a){const id=x.c.id;
 function sportBack(ans,ref){const k=P.arr(ans.sport).filter(x=>P.BACK[x]).slice(0,2);if(!k.length)return'';
   return `<div class="stackv"><h2>The way back to ${list(k.map(x=>low(P.SPORT[x])))}</h2><p>${Object.entries(ans.dam||{}).some(([k,v])=>v==='full'||v==='op')||Object.keys(P.byId).some(k=>P.byId[k].fx&&P.arr(ans.scan).concat(P.arr(ans.sus)).includes(k))?'Start this only when a professional has cleared you.'+(['full','op'].includes(ans.dam.acl)?' After a torn front cruciate ligament, that’s usually 9 months or more after surgery, and you should pass strength and hop tests first.':''):ref?'Start this only when you’ve been examined.':'You can keep going at an easier level if pain stays at 3 or lower and is gone the next morning. If not, drop back a step.'}</p><div class="st3">${k.map(x=>`<div>${k.length>1?`<b>${P.SPORT[x]}</b>`:''}<ol style="margin:0;padding-left:20px;display:grid;gap:6px">${P.BACK[x].map(t=>`<li class="sm">${t}</li>`).join('')}</ol></div>`).join('')}</div></div>`}
 const longNote=a=>(P.arr(a.dur).some(x=>x==='l'||x==='y')?'<p>You’ve had this for more than 3 months. Get a physiotherapist to follow it up, and don’t expect quick changes.</p>':'')+(P.arr(a.health).includes('infl')&&P.arr(a.when).includes('rest')?'<p class="red">Pain at rest together with an inflammatory disease should be checked by a doctor.</p>':'');
-function azDraw(){const s=S.as,r=P.assess(s.area,s.ans,s.inc,who(S.p)),L=r.list,c=r.top.c,hot=r.ready?L.map(x=>({...x.c,at:x.c.vf?P.vertAt(s.ans.vert):x.c.at,levels:P.arr(s.ans.vert).length?P.arr(s.ans.vert):null,name:x.name,parts:x.part.length?x.part:x.c.parts})):[],nf=id=>L.find(x=>x.c.id===id)?.name||P.byId[id].name,lay=S.layer||(!r.ready||hot.some(h=>!h.parts.length||h.parts.some(An.isDeep))?'d':'s'),ids=L.map(x=>x.c.id),al=r.rest.filter(x=>x.score>=4&&x.score>=r.top.score*.3&&s.inc[x.c.id]!==false).slice(0,2),off=r.rest.filter(x=>s.inc[x.c.id]===false);
-  $('#azfig').innerHTML=(()=>{const left=s.side==='left',st={layer:lay,area:s.area,left,on:P.arr(s.ans.spot),vert:P.arr(s.ans.vert),sore:{},lines:[],label:'Close-up of the '+low(E.AREAS[s.area])};soreParts(hot,[left],st,Object.fromEntries(L.map(x=>[x.c.id,x.label])),s.ans);P.arr(s.ans.vert).forEach(v=>st.sore[v]=.92);return body3(st,l=>zoom(s.area,s.ans,hot,l),true)})()+`<p class="cap" aria-live="polite">${r.ready?`<b>${L[0].name}</b>${L.slice(1).map(x=>`<br>${x.name}`).join('')}<br><span class="soft sm">${r.answered} of ${r.total} answered</span>`:`<span class="soft sm">${P.arr(s.ans.spot).length?`Answer ${Math.max(1,5-r.answered)} more for a first opinion.`:'Tap every dot where it hurts.'}</span>`}</p>`;
-  if(!r.ready){$('#azres').innerHTML='<div class="row"><button class="btn" data-do="leaveas">Finish later</button></div>';return}
-  const multi=L.length>1,lk=P.links(ids,s.ans.first,nf),refs=L.filter(x=>x.c.ref&&(x.c.clear||(!x.scan&&!x.sus)));
-  $('#azres').innerHTML=`<div class="stackv" style="gap:8px"><p class="soft">My opinion</p><h1>${multi?`I think it’s ${['','','two','three'][L.length]||'several'} things at once`:`I think it’s your ${lowN(L[0].name)}`}</h1></div>
-  ${L.map((x,n)=>`<div class="alt" style="gap:10px;padding:20px"><div><h2>${x.name}</h2><p class="soft">${x.c.clin}</p></div><p><b>${x.label}.</b> ${x.c.what}</p><ul class="fits">${(x.adds.length&&n?x.adds:x.fit).slice(0,5).map(f=>`<li>${f}</li>`).join('')}${x.bg.fit.slice(0,3).map(f=>`<li>${f}</li>`).join('')}${x.bg.no.slice(0,1).map(f=>`<li class="no">${f}</li>`).join('')}${x.against.filter(f=>!L.some(o=>o!==x&&o.fit.includes(f))).slice(0,2).map(f=>`<li class="no">Doesn’t fit: ${lowN(f)}</li>`).join('')}</ul>${x.where?`<p><b>Where:</b> ${x.where}.</p>`:''}${damQ(x,s.ans)}${x.c.split?`<div class="q"><span><b>Do you know which one?</b> <span class="soft sm">Your answers can’t tell them apart, but a scan can.</span></span>${chips('as-part-'+x.c.id,'checkbox',x.c.parts.map(p=>[p,An.M[p].name]),x.part)}</div>`:''}${multi?`<label class="tick" style="padding:0"><input type="checkbox" name="as-inc" id="inc-${x.c.id}" value="${x.c.id}" checked style="accent-color:var(--load)"><span>Include in my plan</span></label>`:''}</div>`).join('')}
+function azDraw(){const s=S.as,g=S.g,r=judge(s),L=r.list,c=r.top.c,hot=r.ready?L.map(x=>({...x.c,at:x.c.vf?P.vertAt(s.ans.vert):x.c.at,levels:P.arr(s.ans.vert).length?P.arr(s.ans.vert):null,name:x.name,parts:x.part.length?x.part:x.c.parts})):[],nf=id=>L.find(x=>x.c.id===id)?.name||P.byId[id].name,lay=S.layer||(!r.ready||hot.some(h=>!h.parts.length||h.parts.some(An.isDeep))?'d':'s'),ids=L.map(x=>x.c.id),al=r.rest.filter(x=>x.score>=4&&x.score>=r.top.score*.3&&s.inc[x.c.id]!==false).slice(0,2),off=r.rest.filter(x=>s.inc[x.c.id]===false);
+  $('#azfig').innerHTML=(()=>{const left=s.side==='left',st={layer:lay,area:s.area,left,on:P.arr(s.ans.spot),vert:P.arr(s.ans.vert),sore:{},lines:[],label:'Close-up of the '+low(E.AREAS[s.area])};soreParts(hot,[left],st,Object.fromEntries(L.map(x=>[x.c.id,x.label])),s.ans);P.arr(s.ans.vert).forEach(v=>st.sore[v]=.92);return body3(st,l=>zoom(s.area,s.ans,hot,l),true)})();
+  if(g.step==='spot')$('#gnext').disabled=!P.arr(s.ans.spot).length&&!P.arr(s.ans.scan).length&&!P.arr(s.ans.sus).length;
+  if(g.step!=='result')return;
+  const multi=L.length>1,lk=P.links(ids,s.ans.first,nf),refs=L.filter(x=>x.c.ref&&(x.c.clear||(!x.scan&&!x.sus))),was=new Set($$('#azres details[open]').map(x=>x.id)),fold=(id,t,h)=>h.trim()?`<details class="reg" id="fd-${id}"${was.has('fd-'+id)?' open':''}><summary>${t}</summary><div class="stackv" style="gap:16px;padding-bottom:16px">${h}</div></details>`:'';
+  $('#azres').innerHTML=`<div class="stackv" style="gap:8px"><p class="soft">My opinion</p><h1 tabindex="-1">${multi?`I think it’s ${['','','two','three'][L.length]||'several'} things at once`:`I think it’s your ${lowN(L[0].name)}`}</h1></div>
+  ${L.map((x,n)=>`<div class="alt" style="gap:10px;padding:20px"><div><h2>${x.name}</h2><p class="soft">${x.c.clin}</p></div><p><b>${x.label}.</b> ${x.c.what}</p><ul class="fits">${(x.adds.length&&n?x.adds:x.fit).slice(0,3).map(f=>`<li>${f}</li>`).join('')}${x.bg.fit.slice(0,2).map(f=>`<li>${f}</li>`).join('')}${x.bg.no.slice(0,1).map(f=>`<li class="no">${f}</li>`).join('')}${x.against.filter(f=>!L.some(o=>o!==x&&o.fit.includes(f))).slice(0,2).map(f=>`<li class="no">Doesn’t fit: ${lowN(f)}</li>`).join('')}</ul>${x.where?`<p><b>Where:</b> ${x.where}.</p>`:''}${x.c.fx||x.scan||x.sus||s.ans.dam?.[x.c.id]?damQ(x,s.ans):''}${x.c.split?`<div class="q"><span><b>Do you know which one?</b> <span class="soft sm">Your answers can’t tell them apart, but a scan can.</span></span>${chips('as-part-'+x.c.id,'checkbox',x.c.parts.map(p=>[p,An.M[p].name]),x.part)}</div>`:''}${multi?`<label class="tick" style="padding:0"><input type="checkbox" name="as-inc" id="inc-${x.c.id}" value="${x.c.id}" checked style="accent-color:var(--load)"><span>Include in my plan</span></label>`:''}</div>`).join('')}
   ${refs.map(x=>`<p class="red"><b>${x.c.ref==='urgent'?'Get this seen quickly.':'Get this checked first.'}</b> ${x.c.why}</p>`).join('')}${r.warn.map(w=>`<p class="red">I can’t rule out this one: ${lowN(w.c.name)} (${lowN(w.c.clin)}). ${w.c.why}</p>`).join('')}
   ${P.arr(s.ans.vert).length?`<p><b>${P.levels(s.ans.vert).join(' and ')}:</b> if a nerve is irritated here, you usually feel it in ${list(P.arr(s.ans.vert).map(x=>P.NERVE[x]))}. If your symptoms are elsewhere, that speaks against this level.</p>`:''}
   ${s.ans.nv==='y'||s.ans.nv==='m'?'<p><b>About the tingling:</b> it means a nerve is involved somewhere, and it can come from the back. Ask your physio to check that. Get help the same day if you lose strength in the limb.</p>':''}
   ${longNote(s.ans)}
-  ${multi?`<div class="stackv"><h2>How they may be linked</h2>${lk.length?linkHtml(lk):'<p>I don’t know of a clear link between these. I’d treat them as separate problems.</p>'}<div class="q"><b>Which did you notice first?</b>${chips('as-first','radio',[...L.map(x=>[x.c.id,x.name]),['u','Don’t know']],s.ans.first||'')}</div><p class="soft sm">Nobody can prove the order afterwards. Your answer decides which way I tell the story, nothing more.</p></div>`:''}
-  ${al.length||off.length?`<div class="stackv"><h3>What else it could be</h3>${off.concat(al).map(x=>`<div class="alt"><b>${x.c.name}</b><span class="soft sm">${x.c.clin}</span>${x.miss.length?`<span class="sm">I’d lean this way if: ${lowN(x.miss[0])}.</span>`:''}<div style="padding-top:4px"><button class="btn" data-add="${x.c.id}">Add this too</button></div></div>`).join('')}</div>`:''}
-  ${L.some(x=>x.c.ref==='urgent'&&!x.scan&&!x.sus)?'':`<div><h2 style="padding-bottom:12px">What we’ll do</h2>${multi?`<p style="padding-bottom:12px">Every session trains your ${lowN(L[0].name)}. The ${L.length>2?'others take turns':'other alternates its exercises'}, so it doesn’t pile up.</p>`:''}<div class="st3">${[0,1,2].map(i=>`<div><b>${E.STAGES[i]}</b>${[...new Map([0,1].flatMap(n=>P.combine([{ids,area:s.area,stage:i,pain:4}],{},n).items).map(x=>[x.name,x])).values()].map(x=>`<p class="sm">${exLink(x.name)}<br><span class="soft">${x.dose}</span></p>`).join('')}</div>`).join('')}</div></div>`}
-  ${sportBack(s.ans,L.some(x=>x.c.ref))}
-  <div class="stackv" style="gap:6px"><h3>Go easy on</h3>${L.map(x=>`<p>${x.c.easy}</p>`).join('')}</div><p class="soft">${c.time}.${L.filter(x=>x.c.note).map(x=>' '+x.c.note).join('')}</p>
-  <div class="row"><button class="btn go" data-usedx="1">Use this in my plan</button><button class="btn" data-do="leaveas">Not now</button></div><p class="soft sm">This is an opinion from your answers, not an examination.</p>`}
-function useDx(){const old=plan,s=S.as,i=S.p.issues.find(x=>x.id===s.iid),r=P.assess(s.area,s.ans,s.inc,who(S.p)),L=r.list,ids=L.map(x=>x.c.id),f=s.ans.first,open=L.filter(x=>x.c.ref&&(x.c.clear||(!x.scan&&!x.sus))),same=JSON.stringify(i.dx?.ans?.dam||{})===JSON.stringify(s.ans.dam||{});
+  <div class="stackv" style="gap:12px"><button class="btn go wide" data-usedx="1">${g.add?'Use this in my plan':'Build my plan around this'}</button>${g.add?'':'<button class="btn wide" data-usedx="more">Something else hurts too</button>'}<p class="soft sm">This is an opinion from your answers, not an examination.</p></div>
+  <div>${fold('do','What we’ll do',(L.some(x=>x.c.ref==='urgent'&&!x.scan&&!x.sus)?'':`${multi?`<p>Every session trains your ${lowN(L[0].name)}. The ${L.length>2?'others take turns':'other alternates its exercises'}, so it doesn’t pile up.</p>`:''}<div class="st3">${[0,1,2].map(i=>`<div><b>${E.STAGES[i]}</b>${[...new Map([0,1].flatMap(n=>P.combine([{ids,area:s.area,stage:i,pain:4}],{},n).items).map(x=>[x.name,x])).values()].map(x=>`<p class="sm">${exLink(x.name)}<br><span class="soft">${x.dose}</span></p>`).join('')}</div>`).join('')}</div>`)+sportBack(s.ans,L.some(x=>x.c.ref)))}
+  ${fold('easy','Go easy on',L.map(x=>`<p>${x.c.easy}</p>`).join('')+`<p class="soft">${c.time}.${L.filter(x=>x.c.note).map(x=>' '+x.c.note).join('')}</p>`)}
+  ${multi?fold('link','How they may be linked',`${lk.length?linkHtml(lk):'<p>I don’t know of a clear link between these. I’d treat them as separate problems.</p>'}<div class="q"><b>Which did you notice first?</b>${chips('as-first','radio',[...L.map(x=>[x.c.id,x.name]),['u','Don’t know']],s.ans.first||'')}</div><p class="soft sm">Nobody can prove the order afterwards. Your answer decides which way I tell the story, nothing more.</p>`):''}
+  ${fold('else','What else it could be',off.concat(al).map(x=>`<div class="alt"><b>${x.c.name}</b><span class="soft sm">${x.c.clin}</span>${x.miss.length?`<span class="sm">I’d lean this way if: ${lowN(x.miss[0])}.</span>`:''}<div style="padding-top:4px"><button class="btn" data-add="${x.c.id}">Add this too</button></div></div>`).join(''))}</div>`}
+function newIssue(p,s){const i={id:s.area+Date.now().toString(36),area:s.area,side:s.side||'both',checks:[{t:Date.now(),p:s.pain}]};p.issues.push(i);s.iid=i.id;return i}
+function toSetup(){const g=S.g,p=g.p,hurt=p.issues.some(i=>!i.done);if(!g.set){p.goal=hurt?'rehab':'feel';g.set=true}S.g0={...g,step:'where',hist:[['you',null]]};S.draft=p;S.g=S.as=null;render();scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}
+/* warning signs stop the questions until someone has looked at it */
+function halted(f){const g=S.g,p=g.add?S.p:g.p;if(!f.length)return false;p.flags=[...new Set([...(p.flags||[]),...f])];p.cleared=false;
+  if(g.add){if(!S.as.iid)newIssue(p,S.as);S.g=S.as=null;saveP();compute();render()}else{g.hist.push([g.step,null]);g.step='hold';guide()}scrollTo(0,0);return true}
+function useDx(more){const g=S.g,own=g.add?S.p:g.p,old=plan,s=S.as,i=s.iid&&own.issues.find(x=>x.id===s.iid)||newIssue(own,s),r=judge(s),L=r.list,ids=L.map(x=>x.c.id),f=s.ans.first,open=L.filter(x=>x.c.ref&&(x.c.clear||(!x.scan&&!x.sus))),same=JSON.stringify(i.dx?.ans?.dam||{})===JSON.stringify(s.ans.dam||{});
   if(i.since){const d=sinceDay(i.since);if(d)L.filter(x=>x.c.gate||x.c.dam==='part').forEach(x=>{s.ans.date=s.ans.date||{};s.ans.date[x.c.id]=s.ans.date[x.c.id]||d})}
-  i.dx={full:same&&!!i.dx?.full,id:ids[0],more:ids.slice(1),off:Object.keys(s.inc).filter(k=>s.inc[k]===false),first:ids.includes(f)?f:null,t:Date.now(),ans:clone(s.ans),part:Object.fromEntries(L.filter(x=>x.part.length).map(x=>[x.c.id,x.part])),labels:Object.fromEntries(L.map(x=>[x.c.id,x.label])),checked:!open.length||(same&&!!i.dx?.checked&&open.every(x=>[i.dx.id,...(i.dx.more||[])].includes(x.c.id)))};
-  const cord=open.some(x=>x.c.id==='myel');if(cord){S.p.flags=[...new Set([...(S.p.flags||[]),'cord'])];S.p.cleared=false}
-  S.as=null;S.view='body';saveP();compute();render();scrollTo(0,0);if(!cord)showChanges(old,ids.length>1?`Your plan now covers ${ids.length} things`:L[0].name,open.length?`<p class="red">${open[0].c.why} Until then the plan rests the area.</p>`:'')}
+  i.dx={full:same&&!!i.dx?.full,id:ids[0],more:ids.slice(1),off:Object.keys(s.inc).filter(k=>s.inc[k]===false),first:ids.includes(f)?f:null,t:Date.now(),ans:clone(full(s)),part:Object.fromEntries(L.filter(x=>x.part.length).map(x=>[x.c.id,x.part])),labels:Object.fromEntries(L.map(x=>[x.c.id,x.label])),checked:!open.length||(same&&!!i.dx?.checked&&open.every(x=>[i.dx.id,...(i.dx.more||[])].includes(x.c.id)))};
+  const cord=open.some(x=>x.c.id==='myel');if(cord){own.flags=[...new Set([...(own.flags||[]),'cord'])];own.cleared=false}
+  if(!g.add){S.as=null;g.hist=[['you',null]];g.step=more?'where':'plan';if(cord)g.step='hold';return g.step==='plan'?toSetup():(guide(),scrollTo(0,0))}
+  S.as=S.g=null;S.view='body';saveP();compute();render();scrollTo(0,0);if(!cord)showChanges(old,ids.length>1?`Your plan now covers ${ids.length} things`:L[0].name,open.length?`<p class="red">${open[0].c.why} Until then the plan rests the area.</p>`:'')}
 
 /* ---------- you ---------- */
 function youView(){const p=S.p,g=[['Goal',E.GOALS[p.goal]+(p.goal==='race'?`: ${({'5k':'5 km','10k':'10 km',half:'half marathon',marathon:'marathon'})[p.race]}, ${short(p.raceDate)}`:'')],['Activities',p.acts.map(a=>E.ACTS[a].name).join(', ')||'Running'],['Days',[1,2,3,4,5,6,0].filter(x=>p.days.includes(x)).map(x=>E.DOW[x]).join(', ')+`, ${p.minutes} min`],['Level',E.LEVELS[p.level]],['Equipment',({gym:'Gym',home:'Dumbbells at home',none:'None'})[p.gear]],['Weight',p.weight?p.weight+' kg':'Not given'],['About you',[({f:'Woman',m:'Man'})[p.sex],p.born?'born '+p.born:''].filter(Boolean).join(', ')||'Not given']];
@@ -443,7 +493,7 @@ const close=()=>{S.dlg=null;dlg.close()};
 dlg.addEventListener('close',()=>{Move3D.stop();S.dlg=null;render()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
 function showChanges(old,title,extra='',ask=null){const c=E.changes(old,plan,today()),sh=c.slice(0,7);
-  show(`<div><h2>${title}</h2>${extra}${sh.length?`<p class="soft">What changed ahead:</p><div class="chg">${sh.map(x=>`<div><b>${x.from&&x.from!==x.what?x.what:x.from?x.from:x.to.startsWith('added')?x.what:x.to}</b><span class="soft sm">${x.from===x.what?`Replaced by ${low(x.to)}`:x.from?`${x.from[0].toUpperCase()+x.from.slice(1)} → ${x.to}`:x.to[0].toUpperCase()+x.to.slice(1)}, from ${nice(x.date,{weekday:'short',day:'numeric',month:'short'})}</span></div>`).join('')}</div>${c.length>7?`<p class="soft sm">And ${c.length-7} more.</p>`:''}`:'<p>You’re on track. The coming sessions stay as planned.</p>'}<div class="row">${ask?`<button class="btn go" data-assess="${ask}">Work out what it is</button><button class="btn" data-do="close">Later</button>`:'<button class="btn go" data-do="close">Done</button>'}</div></div>`)}
+  show(`<div><h2>${title}</h2>${extra}${sh.length?`<p class="soft">What changed ahead:</p><div class="chg">${sh.map(x=>`<div><b>${x.from&&x.from!==x.what?x.what:x.from?x.from:x.to.startsWith('added')?x.what:x.to}</b><span class="soft sm">${x.from===x.what?`Replaced by ${low(x.to)}`:x.from?`${x.from[0].toUpperCase()+x.from.slice(1)} → ${x.to}`:x.to[0].toUpperCase()+x.to.slice(1)}, from ${nice(x.date,{weekday:'short',day:'numeric',month:'short'})}</span></div>`).join('')}</div>${c.length>7?`<p class="soft sm">And ${c.length-7} more.</p>`:''}`:'<p>You’re on track. The coming sessions stay as planned.</p>'}<div class="row">${ask?`<button class="btn go" data-assess="${ask}">Find out what it is</button><button class="btn" data-do="close">Later</button>`:'<button class="btn go" data-do="close">Done</button>'}</div></div>`)}
 const FEEL=[['easy','Easy'],['right','About right'],['hard','Hard'],['max','Too much']];
 function logDlg(s){const l=s.log&&!s.log.skipped?s.log:null,w=s.items.filter(i=>i.ex),old=x=>l?.items.find(i=>i.ex===x);
   show(`<form id="lf"><h2>${s.title}</h2>
@@ -462,7 +512,7 @@ function saveLog(){const s=E.flat(plan).find(x=>x.id===S.dlg.id),old=plan,v=id=>
   S.logs=S.logs.filter(x=>x.sid!==l.sid||x.plan!==l.plan).concat(l);put(logDoc(l),l);compute();S.sid=null;if(fl){close();return}
   const hi=plan.issues.find(i=>i.pain>=6);showChanges(old,'Logged',hi?`<p class="red">${E.AREAS[hi.area]} at ${hi.pain} of 10 is too much to train through. Book a physiotherapist or doctor.</p>`:'',nid)}
 function hurtDlg(a){const free=Object.entries(E.AREAS).filter(([k])=>!plan.issues.some(i=>i.area===k));if(a&&!free.some(f=>f[0]===a)){show(`<div><h2>${E.AREAS[a]} is already in your plan</h2><p>Update the pain level on its card instead.</p><div><button class="btn go" data-do="close">OK</button></div></div>`);return}
-  show(`<form id="hf"><h2>Add a sore spot</h2><label class="stackv" style="gap:6px" for="l-new"><b>Where?</b><select id="l-new">${free.map(([k,n])=>`<option value="${k}"${k===a?' selected':''}>${n}</option>`).join('')}</select></label>${chips('hside','radio',[['left','Left'],['right','Right'],['both','Both or middle']],'both')}${sinceBox('new')}<div id="l-newbox">${newBox(a||free[0]?.[0])}</div><div class="row"><button class="btn go">Next: find out what it is</button><button type="button" class="btn" data-do="close">Cancel</button></div></form>`,{t:'hurt',a})}
+  S.g={step:'where',p:S.p,add:true,hist:[]};S.as=null;S.layer=null;if(a)startArea(a);else render();scrollTo(0,0)}
 function swapDlg(s){const pn=Object.fromEntries(plan.issues.map(i=>[i.area,i.pain])),rate=a=>{let r=0,w;for(const x in pn){const k=E.actStress(plan.issues,a,x);if(k>=2&&pn[x]>=6)return[3,x];if(k*pn[x]>0&&k*pn[x]/10>r){r=k*pn[x]/10;w=x}}return[r,w]};
   const o=Object.keys(E.ACTS).filter(a=>a!==s.act).map(a=>[a,...rate(a)]).sort((x,y)=>x[1]-y[1]||S.p.acts.includes(y[0])-S.p.acts.includes(x[0]));
   show(`<div><h2>Do something else</h2><div class="ppl">${o.map(([a,r,w])=>r>=3?`<p class="soft" style="padding:10px 0">${E.ACTS[a].name}<span class="sm" style="display:block">Not now, it loads your ${low(E.AREAS[w])} too much.</span></p>`:`<button data-swap="${a}"><b>${E.ACTS[a].name}</b><span class="soft sm">${r>.5?`Will be shortened to protect your ${low(E.AREAS[w])}`:r>0?`Light load on your ${low(E.AREAS[w])}`:plan.issues.length?'No load on your sore spots':S.p.acts.includes(a)?'One of your activities':'Something new'}</span></button>`).join('')}</div><div><button class="btn" data-do="close">Cancel</button></div></div>`,null);S.swapFor=s.id}
@@ -477,13 +527,14 @@ document.addEventListener('click',e=>{
   if(d.show){howTo(d.show);return}
   if(d.zoom){Body3D.zoom(+d.zoom);return}
   if(d.turn!=null){Body3D.turn(+d.turn*Math.PI*(+d.turn===.5&&scene3&&!scene3.left?-1:1));return}
-  if(d.layer){S.layer=d.layer;if(S.as)azDraw();else if(S.draft)preview();else render();$(`[data-layer="${d.layer}"]`)?.focus({preventScroll:true});return}
+  if(d.layer){S.layer=d.layer;if(S.g)S.as?azDraw():guide();else if(S.draft)preview();else render();$(`[data-layer="${d.layer}"]`)?.focus({preventScroll:true});return}
   if(d.sid){S.sid=d.sid;S.open=null;return render()}
   if(d.open){S.sid=d.open;return go('today')}
   if(d.ex!=null&&b.classList.contains('ex')){const i=+d.ex;S.open=S.open===i?null:i;render();$(`[data-ex="${i}"]`)?.focus({preventScroll:true});return}
   if(d.wk){const w=$('#wk'+d.wk);w.open=true;w.scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(d.a&&S.draft){const c=$('#f-areas-'+d.a);c.checked=!c.checked;readForm();formBits();preview();return}
-  if(d.m||d.mus){if(S.draft||S.as||!S.p)return;S.keep=false;S.mus=d.m||d.mus;S.part=d.part||null;if(d.mus)S.layer=Body3D.layerOf(d.mus,d.part);S.view==='body'?render():go('body',S.mus);if(d.m||matchMedia('(max-width:679px)').matches)$('#mdet')?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if((d.a||d.area)&&S.g?.step==='where')return startArea(d.a||d.area,d.l?d.l==='1':null);
+  if(d.ans!=null&&S.g?.q){const s=S.as,q=S.g.q;if(P.MULTI.has(q)){const on=new Set(P.arr(s.ans[q]));on.has(d.ans)?on.delete(d.ans):on.add(d.ans);s.ans[q]=[...on];b.setAttribute('aria-pressed',on.has(d.ans));return azDraw()}s.ans[q]=d.ans;s.asked.push(q);$$('[data-ans]').forEach(x=>x.setAttribute('aria-pressed',x===b));return step('q')}
+  if(d.m||d.mus){if(S.g?.step==='where'&&d.m){const a=M2A[An.M[d.m]?.g];if(a)startArea(a);return}if(S.draft||S.g||!S.p)return;S.keep=false;S.mus=d.m||d.mus;S.part=d.part||null;if(d.mus)S.layer=Body3D.layerOf(d.mus,d.part);S.view==='body'?render():go('body',S.mus);if(d.m||matchMedia('(max-width:679px)').matches)$('#mdet')?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(d.hurt!=null)return hurtDlg(d.hurt);
   if(d.check){const i=S.p.issues.find(x=>x.id===d.check),old=plan;i.checks.push({t:Date.now(),p:+$('#ck-'+i.id).value});if(i.checks.length>60)i.checks.splice(1,1);saveP();compute();return showChanges(old,'Pain updated')}
   if(d.gone){const i=S.p.issues.find(x=>x.id===d.gone),old=plan;i.done=true;saveP();compute();return showChanges(old,E.AREAS[i.area]+' is off the list')}
@@ -491,15 +542,17 @@ document.addEventListener('click',e=>{
   if(d.assess){startAs(d.assess);return dlg.open?close():render()}
   if(d.full){const old=plan,i=S.p.issues.find(x=>x.id===d.full);i.dx={...i.dx,full:true};saveP();compute();return showChanges(old,'Good, back to full use')}
   if(d.seen){const old=plan,i=S.p.issues.find(x=>x.id===d.seen);i.dx={...i.dx,checked:true};saveP();compute();return showChanges(old,'Good, thanks')}
-  if(d.usedx){return useDx()}
+  if(d.usedx){return useDx(d.usedx==='more')}
   if(d.add){S.as.inc[d.add]=true;return azDraw()}
   const s=S.p&&!S.draft&&plan?curSession():null;
-  ({make(){S.draft=newDraft();render();scrollTo(0,0)},
+  ({make(){S.as=null;S.g={step:'you',p:newDraft(),hist:[]};render();scrollTo(0,0)},
+    gback:()=>{if(S.draft){readForm();S.g=S.g0;S.g.p=S.draft;S.draft=null;render();return scrollTo(0,0)}if(S.g.step==='pain')S.as.pain=+$('#g-pain').value;back()},gquit(){S.g=S.as=null;render();scrollTo(0,0)},gplan:toSetup,
+    gspot(){S.as.side=S.as.side||'both';step(S.as.iid?'q':'pain')},gpain(){const f=picks($('#azform'),'flag');S.as.pain=+$('#g-pain').value;if(!halted(f))step('q')},gmulti(){S.as.asked.push(S.g.q);step('q')},gopinion(){step('result')},
+    unflag(){S.g.p.flags=[];back()},
     mine(){S.demo=null;S.p=S.saved.p;S.logs=S.saved.logs;S.sid=null;S.mus=null;compute();go('today')},
     edit(){S.draft={...clone(S.p),edit:true};render();scrollTo(0,0)},
-    leaveas(){S.as=null;render();scrollTo(0,0)},
-    cancel(){S.draft=null;render();scrollTo(0,0)},
-    cleared(){S.p.cleared=true;saveP();render()},
+        cancel(){S.draft=null;render();scrollTo(0,0)},
+    cleared(){if(S.g){const g=S.g,h=g.hist[g.hist.length-1]?.[0];g.p.cleared=true;if(h){g.hist.pop();g.step=h}return h==='pain'?step('q'):S.g.p.issues.length?toSetup():step('where')}S.p.cleared=true;saveP();render()},
     whole,demoplay(){const v=!Move3D.playing;v?Move3D.play(true):Move3D.pause();b.textContent=v?'Pause':'Play';b.setAttribute('aria-pressed',v)},demoslow(){const v=Move3D.speed===1;Move3D.pace(v?.4:1);b.setAttribute('aria-pressed',v)},log(){logDlg(s)},swap(){swapDlg(s)},close,
     skip(){const l={...mkLog(S.p,s,{at:Date.now(),date:today(),feel:'right',kg:()=>0}),skipped:true,items:[],km:0,min:0};S.logs.push(l);put(logDoc(l),l);S.sid=s.id;compute();render()},
     unlog(){const l=s.log;S.logs=S.logs.filter(x=>x!==l);S.sid=s.id;put(logDoc(l),null);compute();render()},
@@ -508,28 +561,27 @@ document.addEventListener('click',e=>{
     wipeyes(){S.logs.forEach(l=>put(logDoc(l),null));put('profile',null);S.p=null;S.logs=[];S.dirty=false;mirror();plan=null;close()}
   })[d.do]?.()});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'){const o=$(`[data-out="${t.id}"]`);if(o)o.textContent=t.value+' of 10'}
-  if(S.as&&t.closest('#azform')){if(t.name==='me-sex'){S.p.sex=t.value;saveP();azDraw();return}if(t.id==='me-born'){const y=okBorn(t.value);if(y){S.p.born=y;saveP();azDraw()}return}azRead(t.name.slice(3));P.CTX.forEach(x=>{const e=$(`[data-ctx="${x.id}"]`);if(e)e.hidden=!seen(x,S.as)});azDraw();return}
+  if(S.as&&t.closest('#azform')){if(t.name==='gside'){S.as.side=t.value;azDraw();return}if(!t.name.startsWith('as-'))return;azRead(t.name.slice(3));P.CTX.forEach(x=>{const e=$(`[data-ctx="${x.id}"]`);if(e)e.hidden=!seen(x,S.as)});azDraw();return}
   if(S.as&&t.closest('#azres')){if(t.name.startsWith('as-date-')){S.as.ans.date={...S.as.ans.date,[t.name.slice(8)]:t.value&&t.value<=today()?t.value:undefined};return}
     for(const k of['dam','zone','bone'])if(t.name.startsWith(`as-${k}-`))S.as.ans[k]={...S.as.ans[k],[t.name.slice(k.length+4)]:t.value};
     if(t.name==='as-inc')S.as.inc[t.value]=t.checked;if(t.name==='as-first')S.as.ans.first=t.value;if(t.name.startsWith('as-part-'))S.as.ans.part={...S.as.ans.part,[t.name.slice(8)]:$$(`#azres [name="${t.name}"]:checked`).map(x=>x.value)};azDraw();document.getElementById(t.id)?.focus({preventScroll:true});return}
   if(t.dataset.since&&t.dataset.since!=='new'){const id=t.dataset.since,v=sinceVal(id),i=S.p.issues.find(x=>x.id===id),noY=!document.querySelector(`[data-since="${id}"][data-w="y"]`).value;if(v||(noY&&i.since)){if(v)i.since=v;else delete i.since;const d=durOf(v);if(i.dx?.ans&&d)i.dx.ans.dur=d;saveP();compute();const y=scrollY;render();scrollTo(0,y)}return}
   if(t.id==='find'){$('#found').innerHTML=findIn(t.value);return}
   if(t.id==='l-new')$('#l-newbox').innerHTML=newBox(t.value);
-  if(S.draft&&t.closest('#pf')){if(t.id.startsWith('dp-')){const i=S.draft.issues.find(x=>'dp-'+x.id===t.id),c=i.checks;if(i.fresh||!S.draft.edit)c[c.length-1]={t:Date.now(),p:+t.value};else{c.push({t:Date.now(),p:+t.value});i.fresh=1}}
-    else if(t.name.startsWith('side-'))S.draft.issues.find(x=>'side-'+x.id===t.name).side=t.value;
-    readForm();formBits();preview()}});
+  if(S.g?.step==='you'&&t.name==='sex'){readYou($('#gy'),S.g.p);['preg','meno'].forEach(k=>{const l=$('#f-health-'+k)?.closest('label');if(l)l.hidden=t.value==='m'})}
+  if(S.draft&&t.closest('#pf')){readForm();formBits();preview()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.mus&&S.view==='body'&&!S.dlg&&!S.as&&!S.draft)whole()});
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id==='pf')submitForm();if(id==='lf')saveLog();
-  if(id==='hf'){const a=$('#l-new').value,p=+$('#l-np').value,fl=addFlags();const nid=a+Date.now().toString(36);S.p.issues.push({id:nid,area:a,side:dlg.querySelector('[name=hside]:checked').value,...(sinceVal('new')?{since:sinceVal('new')}:{}),checks:[{t:Date.now(),p}]});saveP();compute();if(!fl)startAs(nid);close()}});
+  if(id==='gy'){const d=S.g.p;readYou(e.target,d);const f=picks(e.target,'flag');d.flags=[];if(!halted(f))step('where')}});
 
 /* ---------- start ---------- */
 const hot=window.claude?.hot;
 const vals=r=>[...r.querySelectorAll('input,select')].filter(x=>x.id).map(x=>[x.id,/radio|checkbox/.test(x.type)?x.checked:x.value]);
-hot?.snapshot?.(()=>({view:S.view,sid:S.sid,demo:S.demo,dp:S.demo?S.p:null,dl:S.demo?S.logs:null,draft:S.draft,as:S.as,dlg:S.dlg,vals:S.dlg?vals(dlg):null}));
+hot?.snapshot?.(()=>({view:S.view,sid:S.sid,demo:S.demo,dp:S.demo?S.p:null,dl:S.demo?S.logs:null,draft:S.draft,g:S.g,g0:S.g0,as:S.as,dlg:S.dlg,vals:S.dlg?vals(dlg):null}));
 function start(h){
   try{const m=JSON.parse(localStorage.getItem(LS)||'null');if(m?.p){S.p=m.p;S.logs=m.logs||[];S.dirty=!!m.dirty}}catch{}
   const v=location.hash.slice(1);if(VIEWS[v])S.view=v;
-  if(h?.view){S.view=h.view;S.sid=h.sid;S.draft=h.draft;S.as=h.as;if(h.demo){S.saved=S.p?{p:S.p,logs:S.logs}:null;S.demo=h.demo;S.p=h.dp;S.logs=h.dl}}
+  if(h?.view){S.view=h.view;S.sid=h.sid;S.draft=h.draft;S.g=h.g||null;S.g0=h.g0||null;S.as=S.g?h.as:null;if(S.g?.add)S.g.p=S.p;if(h.demo){S.saved=S.p?{p:S.p,logs:S.logs}:null;S.demo=h.demo;S.p=h.dp;S.logs=h.dl}}
   compute();render();
   if(h?.dlg&&S.p){const s=E.flat(plan).find(x=>x.id===h.dlg.id);h.dlg.t==='log'&&s?logDlg(s):h.dlg.t==='hurt'&&hurtDlg(h.dlg.a);(h.vals||[]).forEach(([i,x])=>{const el=document.getElementById(i);if(!el)return;if(typeof x==='boolean')el.checked=x;else{el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}))}})}
   connect()}

@@ -573,6 +573,27 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
     return { rank, rest, list, warn, open, top: list[0], ready, answered: given.length, total: qs.length };
   }
   const SURE = ['Close call', 'My best guess', 'Fairly sure'];
+  // The next question worth asking: first how it started, then whatever could rule out something serious here,
+  // then the question that best separates the likeliest causes. Returns null when more answers would hardly change the opinion.
+  function next(area, ans, inc = {}, who = {}, asked = []) {
+    const S = A[area], done = q => asked.includes(q.id) || arr(ans[q.id]).length > 0, left = S.qs.filter(q => !done(q)), n = S.qs.length - left.length;
+    if (!left.length) return null;
+    const r = assess(area, ans, inc, who), W = (k, q, o) => k.w[q.id + '.' + o] || 0, spots = arr(ans.spot);
+    const start = left.find(q => q.id === 'on'); if (start) return start;
+    const here = k => { const w = S.spots.map(x => k.w['spot.' + x[0]] || 0); return !w.some(x => x > 0) || spots.some(x => (k.w['spot.' + x] || 0) > 0); };
+    const best = (k, q) => Math.max(...q.o.map(o => W(k, q, o[0])));
+    const must = S.conds.filter(k => k.ref && here(k)).map(k => S.qs.filter(q => q.id !== 'pat').map(q => [best(k, q), q]).sort((x, y) => y[0] - x[0])[0]).filter(x => x[0] >= 3 && !done(x[1])).sort((x, y) => y[0] - x[0]);
+    if (must.length) return must[0][1];
+    const known = arr(ans.scan).length + arr(ans.sus).length > 0, lead = r.rank[0].score - (r.rank[1] ? r.rank[1].score : 0);
+    if (n >= (known ? 4 : 8) || (n >= 5 && lead >= 5 && r.rank[0].pct >= .5)) return null;
+    const near = r.rank.filter(k => k.score >= r.rank[0].score - 8).slice(0, 5);
+    const worth = q => q.o.reduce((m, o) => Math.max(m, near.reduce((t, x, i) => t + near.slice(i + 1).reduce((u, y) => u + Math.abs(W(x.c, q, o[0]) - W(y.c, q, o[0])) / (1 + (near[0].score - x.score + near[0].score - y.score) / 4), 0), 0)), 0);
+    const pickd = left.map(q => [worth(q), q]).sort((x, y) => y[0] - x[0])[0];
+    if (pickd[0] > 1) return pickd[1];
+    // one cause already stands out: still ask what would speak for or against it
+    const top = r.rank[0].c, check = left.map(q => [best(top, q) - Math.min(...q.o.map(o => W(top, q, o[0]))), q]).sort((x, y) => y[0] - x[0])[0];
+    return n < 4 && check[0] > 0 ? check[1] : null;
+  }
 
   // rehab exercises that work against another problem in the same person
   const RNO = { glut: ['glutestr'], fai: ['kneechest', 'latlunge', 'decline'], insa: ['stepheel'], facet: ['pressup', 'backext'], sten: ['pressup', 'backext'], lis: ['pressup', 'backext'], pars: ['pressup', 'backext'], vcomp: ['kneechest', 'ptilt'], vx: ['pressup', 'backext', 'kneechest'], disc: ['kneechest'], root: ['kneechest'], phs: ['slider', 'nordic'], psoas: ['slr'], insta: ['ersti'] };
@@ -687,6 +708,6 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
     return out.sort((x, y) => y.lead - x.lead);
   }
 
-  const api = { A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
+  const api = { next, A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physio = api;
 })(typeof self !== 'undefined' ? self : this);
