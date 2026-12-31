@@ -6,6 +6,7 @@ A personal trainer and physio in one web app. Set a goal, activities, days and s
 - **3D body**: surface, deep and deepest muscles, bones and ligaments, with sore spots marked.
 - **Exercise demos**: the 3D model performs about 125 movements.
 - **Safety rules**: broken bones and complete tears stay unloaded until a professional has cleared them.
+- **Two languages**: Norwegian when the device is set to Norwegian, English otherwise. The switch is at the bottom of every page.
 
 This is general guidance for adults, not a diagnosis or medical advice.
 
@@ -24,6 +25,7 @@ Open <http://localhost:8000>. Plans are stored in the browser only (`localStorag
 | File | What it does |
 | --- | --- |
 | `index.html` | Screens and saving |
+| `lang.js`, `no.js` | Language choice and the Norwegian word list |
 | `engine.js` | Training planner |
 | `physio.js` | Causes, questions, rehab and links between injuries |
 | `anatomy.js` | Muscles, ligaments and load per exercise |

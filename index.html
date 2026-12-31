@@ -37,17 +37,20 @@ header b{font-size:17px;letter-spacing:-.01em}nav{display:flex}nav a{color:var(-
 .exr.pic{display:grid;grid-template-columns:66px minmax(0,1fr);gap:14px;align-items:start}.exr.pic .ex{margin:0 -14px 0 0;width:calc(100% + 14px);min-height:60px}.shot{width:66px;height:60px;border-radius:14px;overflow:hidden;background:var(--fill);margin:4px 0}.shot img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;display:block}.shot img.on{opacity:1}.demo{height:min(38vh,400px);border-radius:20px;background:var(--fill);overflow:hidden;display:grid;place-items:center}.how{margin:0;padding-left:22px;display:grid;gap:8px}.how li::marker{font-weight:600}.dotw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--work);margin-right:8px;vertical-align:-1px}.lk{display:inline;text-align:inherit;color:var(--load);font:inherit}
 .b3w{position:relative}.b3w>.all,.trn{display:none}.b3w>.all.on,.b3w.free>.all{display:inline-flex}.trn.on,.trn.free{display:contents}.zm{position:absolute;right:8px;bottom:8px;display:grid;gap:6px;z-index:2}.zm button{width:44px;height:44px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;text-align:center;background:var(--fill2);font-size:22px;line-height:1;cursor:pointer}.b3w>.btn{position:absolute;top:8px;right:8px;font-size:14px;z-index:2}button,canvas{touch-action:manipulation}
 .seg{display:flex;width:max-content;margin:10px auto 0;background:var(--fill);border-radius:14px;padding:3px}.seg button{min-height:44px;padding:0 15px;border-radius:11px;font-size:14px;font-weight:600;color:var(--soft)}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink)}
-.reg summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.reg summary::-webkit-details-marker{display:none}.reg summary::after{content:"Show";font-size:14px;font-weight:400;color:var(--soft)}.reg[open] summary::after{content:"Hide"}
+.reg summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}.reg summary::-webkit-details-marker{display:none}.reg summary::after{content:"Show";font-size:14px;font-weight:400;color:var(--soft)}.reg[open] summary::after{content:"Hide"}:lang(nb) .reg summary::after{content:"Vis"}:lang(nb) .reg[open] summary::after{content:"Skjul"}
 .cap{text-align:center;margin:6px auto 0}
 .pin{fill:var(--pain)}.halo{fill:var(--pain);opacity:.22;transform-box:fill-box;transform-origin:center;animation:pu 2.4s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.35)}}.dot{fill:var(--bg);stroke:var(--soft);stroke-width:1.5;cursor:pointer}
+@media(max-width:360px){.seg button{padding:0 9px}}h1,h2,h3{overflow-wrap:break-word;hyphens:manual}
+footer{padding:0 20px 40px;margin-top:-40px}
 section.b{padding-top:52px}
 </style>
 <header><div><b>Body plan</b><nav id="nav" aria-label="Main" hidden></nav></div></header>
 <div id="bar"></div>
 <main class="wrap" id="main"><h1 style="padding-top:28px">One plan for training and rehab</h1><p class="soft" style="padding-top:12px">Opening…</p></main>
+<footer translate="no"><div class="seg" role="group" aria-label="Language / Språk"><button data-lang="en" lang="en">English</button><button data-lang="no" lang="nb">Norsk</button></div></footer>
 <style>
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-top:12px}.days button,.days span{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:13px;color:var(--soft);min-height:64px}.days b{font-size:17px;color:var(--ink);font-weight:600}.days i{width:7px;height:7px;border-radius:50%;background:transparent}.days .has i{background:var(--fill2);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--load) 45%,transparent)}.days .ok i{background:var(--load);box-shadow:none}.days [aria-pressed=true]{background:var(--fill)}
-.ex{border-radius:16px;padding:12px 14px;margin:0 -14px;display:block;width:calc(100% + 28px)}.ex[aria-expanded=true],.ex:hover{background:var(--fill)}.ex>span{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.ex b{font-weight:600}.ex .d{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}.ex .d.long{white-space:normal;text-align:right;max-width:58%}.ex small{display:block;font-size:14px;color:var(--soft);padding-top:4px}
+.ex{border-radius:16px;padding:12px 14px;margin:0 -14px;display:block;width:calc(100% + 28px)}.ex[aria-expanded=true],.ex:hover{background:var(--fill)}.ex>span{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.ex b{font-weight:600;hyphens:auto;overflow-wrap:break-word}.ex .d{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}.ex .d.long{flex:0 1 auto;white-space:normal;text-align:right;max-width:58%}.ex small{display:block;font-size:14px;color:var(--soft);padding-top:4px}
 .why{background:var(--fill);border-radius:16px;padding:14px 16px;font-size:15px}
 .season{display:flex;align-items:flex-end;gap:clamp(2px,.7vw,8px);height:190px;padding-top:24px}.season button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:center;font-size:13px;color:var(--soft)}.season i{display:block;border-radius:7px;background:var(--mus);position:relative;overflow:hidden;min-height:6px}.season u{position:absolute;inset:auto 0 0;background:var(--load);display:block}.season .now{color:var(--ink);font-weight:700}
 .phases{display:flex;gap:clamp(2px,.7vw,8px);font-size:13px;color:var(--soft);padding-top:4px}.phases span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -76,6 +79,8 @@ dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);padding
 .st3{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}[data-spot]{cursor:pointer}
 </style>
 <dialog id="dlg" aria-label="Details"></dialog>
+<script src="lang.js"></script>
+<script src="no.js"></script>
 <script src="anatomy.js"></script>
 <script src="body3d.js"></script>
 <script src="move3d.js"></script>
@@ -87,7 +92,7 @@ dialog{border:0;border-radius:26px;background:var(--bg);color:var(--ink);padding
 const E=Engine,P=Physio,An=Anatomy,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],main=$('#main'),dlg=$('#dlg');
 const DAY=864e5,today=()=>E.fmtD(new Date()),low=s=>s.toLowerCase(),lowN=s=>/^(Achilles|TFCC)/.test(s)?s:s[0].toLowerCase()+s.slice(1),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
 const lowT=s=>low(s).replace(/ ([abc])$/,(_,x)=>' '+x.toUpperCase());
-const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>E.parseD(d).toLocaleDateString('en-GB',o),short=d=>nice(d,{day:'numeric',month:'short'});
+const nice=(d,o={weekday:'long',day:'numeric',month:'long'})=>E.parseD(d).toLocaleDateString(Lang.locale,o),short=d=>nice(d,{day:'numeric',month:'short'});
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const S={p:null,logs:[],demo:null,view:'today',sid:null,mus:null,open:null,as:null,layer:null,draft:null,store:null,dirty:false,dlg:null};
 let plan=null;
@@ -145,7 +150,7 @@ function soreParts(conds,lefts,out,labels={},ans={}){out.spots=out.spots||[];con
     if(soft.length)out.spots.push({area:c.area,spot:spotOf(c,ans),ids:soft,left,strong,zone,torn,whole:soft.length===1,vert:c.area==='back'?P.arr(ans.vert)[0]:null});
     str.filter(x=>typeof x!=='string').forEach(l=>out.lines.push({a:l[0],b:l[1],r:l[2],left,strong}))})})}
 const leftsOf=i=>!i.side||i.side==='both'?(['back','neck'].includes(i.area)?[false]:[false,true]):[i.side==='left'];
-const figure=(load,o={})=>{const l=S.layer||o.auto||'s',mx=o.max||4,st={layer:l,load:Object.fromEntries(Object.entries(load).map(([k,v])=>[k,v/mx])),sore:{},lines:[],pins:[],sel:o.sel||null,part:o.sel?S.part||null:null,keep:S.keep,label:'Body seen from the front and back. Blue muscles work harder, red marks sore structures.'};
+const figure=(load,o={})=>{const l=S.layer||o.auto||'s',mx=o.max||4,st={layer:l,load:Object.fromEntries(Object.entries(load).map(([k,v])=>[k,v/mx])),sore:{},lines:[],pins:[],sel:o.sel||null,part:o.sel?S.part||null:null,keep:S.keep,label:'Body seen from the front and back. Darker green muscles work harder, red marks sore structures.'};
   (o.pins||[]).forEach(i=>{if(i.dx){soreParts(i.dx.all,leftsOf(i),st,i.dx.labels,i.dx.ans);if(i.area==='back')P.arr(i.dx.ans?.vert).forEach(v=>{st.sore[v]=.92;(st.vert=st.vert||[]).push(v)})}else leftsOf(i).forEach(left=>st.pins.push({area:i.area,left}));if(o.sel&&i.side==='left'&&i.dx?.all.some(c=>c.parts.includes(o.sel)))st.left=true});
   if(o.pick)Object.keys(E.AREAS).filter(a=>!(o.pins||[]).some(i=>i.area===a)).forEach(area=>st.pins.push({area,off:true}));
   return body3(st,lay=>fig(load,{...o,layer:lay}),!!o.sel)};
@@ -251,8 +256,8 @@ const partName=r=>r.dx?lowN(r.dxName||P.byId[r.dx].name):low(E.AREAS[r.area]);
 function exInfo(n){const it=E.flat(plan).flatMap(s=>s.items).find(x=>x.name===n)||Object.values(P.X).find(x=>x.name===n)||Object.values(E.EXM).find(x=>x.name===n);return it||{name:n,m:{}}}
 const exLoad=it=>{const o=An.spread(it.name,it.m||{}),mx=Math.max(.01,...Object.values(o));return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v/mx]))};
 const exLink=n=>Moves.get(n)?`<button class="lk" data-show="${n}">${n}</button>`:n;
-function demo(n){const it=exInfo(n),m=Moves.get(n),mus=itemMuscles(it),d=it.dose||(it.sets?E.dose(it):'');
-  show(`<div><h2>${n}</h2>${d?`<p class="soft">${d}</p>`:''}${m?.k&&!no3d?`<div class="demo"><p class="soft sm">Loading the model…</p></div><div class="row"><button class="btn" data-do="demoplay" aria-pressed="true">Pause</button><button class="btn" data-do="demoslow" aria-pressed="false">Slow</button></div>`:''}<ol class="how">${[m?.set,m?.go,it.cue].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ol>${mus.length?`<p><span class="dotw"></span>Works your ${list(mus)}.</p>`:''}<p class="soft sm">Stop if it gives you sharp pain. ${/per side/.test(d)?'Do both sides. ':''}The model shows one side only.</p><div class="row"><button class="btn go" data-do="close">Done</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent('how to '+n+' exercise physio')}" target="_blank" rel="noopener">Find a video</a></div></div>`,{t:'demo'});
+function howTo(n){const it=exInfo(n),m=Moves.get(n),mus=itemMuscles(it),d=it.dose||(it.sets?E.dose(it):'');
+  show(`<div><h2>${n}</h2>${d?`<p class="soft">${d}</p>`:''}${m?.k&&!no3d?`<div class="demo"><p class="soft sm">Loading the model…</p></div><div class="row"><button class="btn" data-do="demoplay" aria-pressed="true">Pause</button><button class="btn" data-do="demoslow" aria-pressed="false">Slow</button></div>`:''}<ol class="how">${[m?.set,m?.go,it.cue].filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ol>${mus.length?`<p><span class="dotw"></span>Works your ${list(mus)}.</p>`:''}<p class="soft sm">Stop if it gives you sharp pain. ${/per side/.test(d)?'Do both sides. ':''}The model shows one side only.</p><div class="row"><button class="btn go" data-do="close">Done</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(Lang.t('how to '+n+' exercise physio'))}" target="_blank" rel="noopener">Find a video</a></div></div>`,{t:'demo'});
   const el=dlg.querySelector('.demo');if(el)Move3D.show(el,m,{sex:S.p.sex,muscles:exLoad(it),label:`${n}. ${m.set} ${m.go}`}).then(()=>{Move3D.speed=1;if(!Move3D.playing){const b=dlg.querySelector('[data-do=demoplay]');if(b){b.textContent='Play';b.setAttribute('aria-pressed','false')}}}).catch(()=>el.remove())}
 /* small pictures next to the exercises, drawn one at a time when the page is idle */
 let shotRun=0;
@@ -298,7 +303,7 @@ const M2A={neck:'neck',traps:'neck',shoulders:'shoulder',cuff:'shoulder',chest:'
 const XG={x_foot:['Small foot muscle','foot'],x_neck:['Neck muscle','neck'],x_thumb:['Thumb muscle in the forearm','wrist'],x_sup:['Forearm muscle that turns the palm up','elbow'],x_ic:['Muscle between the ribs','back'],io:['Deep side of the belly','back']};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function findIn(q){q=q.trim().toLowerCase();if(q.length<2)return'';let N=[];try{N=Body3D.names()}catch(e){}
-  const all=[...Object.values(An.M).map(x=>({id:x.id,t:x.name})),...Object.values(An.L).map(x=>({id:x.id,t:x.name})),...N.filter(x=>!An.L[x.id]).map(x=>({id:x.id,part:x.part,t:cap(x.part)}))],seen=new Set(),hit=all.filter(x=>x.t.toLowerCase().includes(q)&&!seen.has(x.t.toLowerCase())&&seen.add(x.t.toLowerCase())).sort((a,b)=>a.t.toLowerCase().indexOf(q)-b.t.toLowerCase().indexOf(q)).slice(0,8);
+  const all=[...Object.values(An.M).map(x=>({id:x.id,t:x.name})),...Object.values(An.L).map(x=>({id:x.id,t:x.name})),...N.filter(x=>!An.L[x.id]).map(x=>({id:x.id,part:x.part,t:cap(x.part)}))],seen=new Set(),hit=all.map(x=>({...x,t:Lang.t(x.t),en:x.t})).filter(x=>(x.t.toLowerCase().includes(q)||x.en.toLowerCase().includes(q))&&!seen.has(x.t.toLowerCase())&&seen.add(x.t.toLowerCase())).sort((a,b)=>a.t.toLowerCase().indexOf(q)-b.t.toLowerCase().indexOf(q)).slice(0,8);
   return hit.length?hit.map(x=>`<button class="mb" data-mus="${x.id}"${x.part?` data-part="${x.part}"`:''} style="grid-template-columns:1fr"><span>${x.t}</span></button>`).join(''):'<p class="soft sm" style="padding-top:8px">Nothing with that name.</p>'}
 function bodyView(){
   const w=plan.weeks[cl(plan.nowW,0,plan.W-1)],load=An.load(w.sessions),mx=Math.max(4,...Object.values(load)),m=An.M[S.mus]||An.L[S.mus]||XG[S.mus]?S.mus:null,T=An.L[m],X=m&&!T&&!An.M[m]?XG[m]:null,pn=m&&S.part&&!T?cap(S.part):null,pins=pinsOf(),soreIds=new Set(pins.flatMap(i=>i.dx?i.dx.all.flatMap(c=>c.parts):[])),none=Object.values(An.M).filter(x=>x.f>=.8&&!(load[x.id]>.4)),regs=[...new Set(Object.values(An.M).map(x=>x.region))];
@@ -469,7 +474,7 @@ document.addEventListener('click',e=>{
   const vt=e.target.closest('[data-vert]');if(vt&&S.as){const r=$('#f-as-vert-'+vt.dataset.vert);r.checked=!r.checked;azRead('vert');azDraw();return}
   const b=e.target.closest('button,[data-m],[data-a]');if(!b)return;const d=b.dataset;
   if(d.demo)return demo(d.demo);
-  if(d.show){demo(d.show);return}
+  if(d.show){howTo(d.show);return}
   if(d.zoom){Body3D.zoom(+d.zoom);return}
   if(d.turn!=null){Body3D.turn(+d.turn*Math.PI*(+d.turn===.5&&scene3&&!scene3.left?-1:1));return}
   if(d.layer){S.layer=d.layer;if(S.as)azDraw();else if(S.draft)preview();else render();$(`[data-layer="${d.layer}"]`)?.focus({preventScroll:true});return}
@@ -528,6 +533,9 @@ function start(h){
   compute();render();
   if(h?.dlg&&S.p){const s=E.flat(plan).find(x=>x.id===h.dlg.id);h.dlg.t==='log'&&s?logDlg(s):h.dlg.t==='hurt'&&hurtDlg(h.dlg.a);(h.vals||[]).forEach(([i,x])=>{const el=document.getElementById(i);if(!el)return;if(typeof x==='boolean')el.checked=x;else{el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}))}})}
   connect()}
+const langBtns=()=>$$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===Lang.now));
+$('footer').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;Lang.set(b.dataset.lang);langBtns();render()});
+Lang.apply();langBtns();
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script></body></html>
