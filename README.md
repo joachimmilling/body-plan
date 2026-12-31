@@ -5,6 +5,9 @@ A personal trainer and physio in one web app. Set a goal, activities, days and s
 - **Physio check**: guided questions give an opinion on the likely tendon, muscle, joint, ligament or bone, across several linked injuries.
 - **3D body**: surface, deep and deepest muscles, bones and ligaments, with sore spots marked.
 - **Exercise demos**: the 3D model performs about 125 movements.
+- **Workout mode**: one exercise at a time with demo, set counter and timers. Logs the session when you finish.
+- **Weekly retest and flare-ups**: repeated movement tests and a 48-hour plan adjust the weeks ahead.
+- **Summary for a physio**: one page to print or copy.
 - **Safety rules**: broken bones and complete tears stay unloaded until a professional has cleared them.
 - **Two languages**: Norwegian when the device is set to Norwegian, English otherwise. The switch is at the bottom of every page.
 

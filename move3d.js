@@ -61,14 +61,34 @@
   const wpos = n => bones[n].getWorldPosition(V(0, 0, 0)), wq = n => bones[n].getWorldQuaternion(new T.Quaternion());
   // two-bone reach: the middle joint points towards pole. flip: the way the hinge bends at rest
   function reach(a, b, c, goal, pole, bend) {
-    const S = wpos(a), l1 = J[b].distanceTo(J[a]), l2 = J[c].distanceTo(J[b]), d = goal.clone().sub(S); let L = d.length(); const mx = (l1 + l2) * .9995; if (L > mx) L = mx; if (L < Math.abs(l1 - l2) + .02) L = Math.abs(l1 - l2) + .02; d.normalize();
+    const S = wpos(a), l1 = J[b].distanceTo(J[a]), l2 = J[c].distanceTo(J[b]), d = goal.clone().sub(S); let L = d.length(); const mx = (l1 + l2) * .9995, la = mx * (a[0] === 'h' && a[1] === 'i' ? .985 : .95); if (L > la) L = la + (mx - la) * (1 - Math.exp(-(L - la) / (mx - la))); /* ease into a straight limb */ if (L < Math.abs(l1 - l2) + .02) L = Math.abs(l1 - l2) + .02; d.normalize();
     const p = pole.clone().addScaledVector(d, -pole.dot(d)); if (p.lengthSq() < 1e-6) p.set(0, 0, 1).addScaledVector(d, -d.z); p.normalize(); const c1 = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), an = Math.acos(Math.min(1, Math.max(-1, c1)));
     const u1 = d.clone().multiplyScalar(Math.cos(an)).addScaledVector(p, Math.sin(an)), E = S.clone().addScaledVector(u1, l1), G = S.clone().addScaledVector(d, L), f1 = G.sub(E).normalize(), h1 = p.clone().cross(d).normalize();
     const u0 = J[b].clone().sub(J[a]).normalize(), f0 = J[c].clone().sub(J[b]).normalize(), h0 = u0.clone().cross(V(0, 0, bend)).normalize();
     setW(bones[a], mapQ(u0, h0, u1, h1)); setW(bones[b], mapQ(f0, h0, f1, h1));
   }
-  const lerp = (a, b, t) => a == null || b == null ? (t < .5 ? a : b) : Array.isArray(a) ? a.map((x, i) => typeof x === 'number' ? x + ((b[i] ?? x) - x) * t : x) : typeof a === 'number' ? a + (b - a) * t : t < .5 ? a : b;
-  const mix = (A, B, t) => { const o = {}; new Set([...Object.keys(A), ...Object.keys(B)]).forEach(k => { const z = ['p', 'r', 's', 'n'].includes(k) ? (k === 'p' ? [0, .95, -.03] : [0, 0, 0]) : null; o[k] = lerp(A[k] ?? z ?? B[k], B[k] ?? z ?? A[k], t); }); return o; };
+  const DEF = { p: [0, .95, -.03], r: [0, 0, 0], s: [0, 0, 0], n: [0, 0, 0], sh: 0 }, REST = { h: 0, k: 0 };
+  const kind = l => l == null ? '' : Array.isArray(l) ? 'goal' : 'angles', num = v => typeof v === 'number';
+  // hands that carry weight, on the floor or on a table, lie flat
+const flatOf = o => S => { const a = o['w' + S]; return a ? Math.min(1, Math.max(0, 1 - (a[1] - .1) / .04, 1 - Math.abs(a[1] - .8) / .005, 1 - Math.abs(a[1] - .505) / .002)) : 0; };
+  // a forearm lying on the floor: the hand follows the forearm instead of the chest
+  const lowOf = o => S => { const a = o['w' + S]; return a ? Math.min(1, Math.max(0, (.085 - a[1]) / .015)) : 0; };
+  // blend any number of poses with weights. A limb that is described in different ways is solved for each pose and then blended joint by joint.
+  function blend(ps, ws) {
+    const o = { hand: {}, low: {}, legs: {}, arms: {} }, sum = f => ps.reduce((a, q, i) => a + ws[i] * f(q), 0), arr = l => { const n = Math.max(...l.map(a => a.length)), full = l.find(a => a.length === n); return Array.from({ length: n }, (_, i) => { let v = 0, has = l.some(a => num(a[i])); l.forEach((a, k) => v += ws[k] * (num(a[i]) ? a[i] : num(full[i]) ? full[i] : 0)); return has ? v : undefined; }); };
+    for (const k in DEF) o[k] = num(DEF[k]) ? sum(q => q[k] || 0) : arr(ps.map(q => DEF[k].map((d, i) => (q[k] || DEF[k])[i] ?? 0)));
+    for (const S of ['L', 'R']) {
+      const l = ps.map(q => q[S] ?? REST), ks = new Set(l.map(kind));
+      if (ks.size > 1) o.legs[S] = l.map((x, i) => [x, ws[i]]); else if (ks.has('goal')) o[S] = padded(l, S, arr); else o[S] = Object.fromEntries('hkaefi'.split('').map(k => [k, l.reduce((a, x, i) => a + ws[i] * (x[k] || 0), 0)]));
+      const a = ps.map(q => q['w' + S] ? 'w' : q['c' + S] ? 'c' : ''), t = new Set(a); o.hand[S] = sum(q => flatOf(q)(S)); o.low[S] = sum(q => lowOf(q)(S));
+      if (t.size > 1 || ps.some(q => q.aj)) o.arms[S] = ps.map((q, i) => [q, ws[i]]); else if (a[0]) o[a[0] + S] = arr(ps.map(q => armPad(q[a[0] + S], S)));
+    }
+    return o;
+  }
+  const padded = (l, S, arr) => { const g = S === 'L' ? 1 : -1; return arr(l.map(a => [a[0], a[1], a[2], a[3] || 0, a[4] ?? .12 * g, a[5] ?? 0, a[6] ?? 1, a[7] ?? g * 6, a[8] ?? -Math.max(0, Math.min(55, a[3] || 0))])); };
+  const TURN = 80; // relaxed hands face each other
+  const armPad = (a, S) => { const g = S === 'L' ? 1 : -1; return [a[0], a[1], a[2], a[3] ?? .3 * g, a[4] ?? -1, a[5] ?? -.6, a[6] || 0, a[7] ?? TURN]; };
+  const mix = (A, B, t) => blend([A, B], [1 - t, t]);
   /* pose: p pelvis position, r [pitch, roll, yaw], s spine [bend, side, twist], n neck [nod, tilt, turn]
      L R: a leg as a foot goal [x, y, z, foot pitch, knee pole x, y, z] or angles {h, k, a, e, f}
      l r2: hand goal [x, y, z, pole x, y, z] in the chest's resting coordinates; lw rw: the same in room coordinates */
@@ -76,22 +96,33 @@
     NAMES.forEach(n => bones[n].quaternion.identity()); bones.pel.position.set(...(o.p || [0, .95, -.03])); const r = o.r || [0, 0, 0], s = o.s || [0, 0, 0], n = o.n || [0, 0, 0];
     bones.pel.quaternion.copy(qy(r[2] || 0)).multiply(qz(r[1] || 0)).multiply(qx(r[0] || 0)); const half = k => qy((s[2] || 0) * k).multiply(qz((s[1] || 0) * k)).multiply(qx((s[0] || 0) * k)); bones.lum.quaternion.copy(half(.5)); bones.che.quaternion.copy(half(.5)); const nh = k => qy((n[2] || 0) * k).multiply(qz((n[1] || 0) * k)).multiply(qx((n[0] || 0) * k)); bones.nek.quaternion.copy(nh(.5)); bones.hea.quaternion.copy(nh(.5));
     bones.pel.updateWorldMatrix(false, true);
+    const legB = S => ['hip', 'kne', 'ank', 'toe'].map(k => bones[k + S]), armB = S => ['sca', 'hum', 'elb', 'wri'].map(k => bones[k + S]);
+    const many = (bs, l, solve) => { const got = l.filter(x => x[1] > 1e-6).map(([x, w]) => { bs.forEach(b => b.quaternion.identity()); bs[0].updateWorldMatrix(true, true); solve(x); return [bs.map(b => b.quaternion.clone()), w]; }); let W = 0; bs.forEach(b => b.quaternion.identity()); got.forEach(([q, w]) => { W += w; bs.forEach((b, i) => W === w ? b.quaternion.copy(q[i]) : b.quaternion.slerp(q[i], w / W)); }); bs[0].updateWorldMatrix(true, true); };
     for (const S of ['L', 'R']) {
-      const g = S === 'L' ? 1 : -1, l = o[S];
-      if (Array.isArray(l)) {
-        const fwd = V(l[4] ?? .12 * g, l[5] ?? 0, l[6] ?? 1); reach('hip' + S, 'kne' + S, 'ank' + S, V(l[0], l[1], l[2]), fwd, -1); const yaw = l[7] ?? g * 6; setW(bones['ank' + S], qy(yaw).multiply(qx(l[3] || 0)));
-        bones['toe' + S].quaternion.copy(qx(l[8] ?? -Math.max(0, Math.min(55, l[3] || 0))));
-      } else if (l) { bones['hip' + S].quaternion.copy(qx(-(l.h || 0))).multiply(qz(g * (l.a || 0))).multiply(qy(g * (l.e || 0))); bones['kne' + S].quaternion.copy(qx(l.k || 0)); bones['ank' + S].quaternion.copy(qx(l.f || 0)).multiply(qz(g * (l.i || 0))); }
+      if (o.legs && o.legs[S]) many(legB(S), o.legs[S], l => leg(S, l)); else leg(S, o[S]);
       bones['hip' + S].updateWorldMatrix(true, true);
-      const hw = o['w' + S], hc = o['c' + S], a = hw || hc; if (a) {
-        let goal = V(a[0], a[1], a[2]), pl = V(a[3] ?? .3 * g, a[4] ?? -1, a[5] ?? -.6); if (!hw) { const m = bones.che.matrixWorld; goal.sub(J.che).applyMatrix4(m); }
-        pl.applyQuaternion(wq('che')); for (let i = 0; i < 2; i++) { reach('hum' + S, 'elb' + S, 'wri' + S, goal, pl, 1); if (!i) { const u = wpos('elb' + S).sub(wpos('hum' + S)).normalize(), dn = V(0, -1, 0).applyQuaternion(wq('che')), el = Math.acos(Math.min(1, Math.max(-1, u.dot(dn)))) / D2R; bones['sca' + S].quaternion.copy(qz(g * Math.max(0, Math.min(38, (el - 55) * .42)) + g * (o.sh || 0))); bones['sca' + S].updateWorldMatrix(false, true); } }
-        // turn of the forearm (0 palm up, 90 thumb up, 170 palm down), shared between forearm and hand, and bend of the wrist
-        const ax = J['wri' + S].clone().sub(J['elb' + S]).normalize(), tw = d => new T.Quaternion().setFromAxisAngle(ax, d * g * D2R), t = a[7] || 0; if (t) bones['elb' + S].quaternion.multiply(tw(t * .6)); if (t || a[6]) bones['wri' + S].quaternion.copy(tw(-t * .6)).multiply(qx(-(a[6] || 0))).multiply(tw(t));
-        // hands that carry weight lie flat
-        const y = goal.y, flat = hw ? Math.max(1 - Math.abs(y - .09) / .05, 1 - Math.abs(y - .8) / .005, 0) : 0; if (flat > 0) { const up = V(0, 1, 0).applyQuaternion(wq('che')); up.y = 0; if (up.lengthSq() < .05) up.set(0, 0, 1); bones['sca' + S].updateWorldMatrix(true, true); const now = wq('wri' + S), want = mapQ(V(g * .22, -.95, .2), V(0, 0, 1).cross(V(g * .22, -.95, .2)), up.normalize(), V(0, -1, 0).cross(up)); setW(bones['wri' + S], now.slerp(want, Math.min(1, flat * 1.5))); }
-      } else if (o.sh) bones['sca' + S].quaternion.copy(qz(g * o.sh));
+      if (o.arms && o.arms[S]) many(armB(S), o.arms[S], q => arm(S, q)); else arm(S, o);
       bones['sca' + S].updateWorldMatrix(true, true);
+    }
+  }
+  function leg(S, l) {
+    const g = S === 'L' ? 1 : -1;
+    if (Array.isArray(l)) {
+      const fwd = V(l[4] ?? .12 * g, l[5] ?? 0, l[6] ?? 1); reach('hip' + S, 'kne' + S, 'ank' + S, V(l[0], l[1], l[2]), fwd, -1); const yaw = l[7] ?? g * 6; setW(bones['ank' + S], qy(yaw).multiply(qx(l[3] || 0)));
+      bones['toe' + S].quaternion.copy(qx(l[8] ?? -Math.max(0, Math.min(55, l[3] || 0))));
+    } else if (l) { bones['hip' + S].quaternion.copy(qx(-(l.h || 0))).multiply(qz(g * (l.a || 0))).multiply(qy(g * (l.e || 0))); bones['kne' + S].quaternion.copy(qx(l.k || 0)); bones['ank' + S].quaternion.copy(qx(l.f || 0)).multiply(qz(g * (l.i || 0))); }
+  }
+  function arm(S, o) {
+    const g = S === 'L' ? 1 : -1, hw = o['w' + S], hc = o['c' + S], raw = hw || hc; if (!raw) { if (o.sh) bones['sca' + S].quaternion.copy(qz(g * o.sh)); return; }
+    const a = armPad(raw, S), goal = V(a[0], a[1], a[2]), pl = V(a[3], a[4], a[5]); if (!hw) goal.sub(J.che).applyMatrix4(bones.che.matrixWorld);
+    pl.applyQuaternion(wq('che')); for (let i = 0; i < 2; i++) { reach('hum' + S, 'elb' + S, 'wri' + S, goal, pl, 1); if (!i) { const u = wpos('elb' + S).sub(wpos('hum' + S)).normalize(), dn = V(0, -1, 0).applyQuaternion(wq('che')), el = Math.acos(Math.min(1, Math.max(-1, u.dot(dn)))) / D2R; bones['sca' + S].quaternion.copy(qz(g * Math.max(0, Math.min(38, (el - 55) * .42)) + g * (o.sh || 0))); bones['sca' + S].updateWorldMatrix(false, true); } }
+    // turn of the forearm (0 palm up, 90 thumb up, 170 palm down), shared between forearm and hand, and bend of the wrist
+    const ax = J['wri' + S].clone().sub(J['elb' + S]).normalize(), tw = d => new T.Quaternion().setFromAxisAngle(ax, d * g * D2R), t = a[7]; bones['elb' + S].quaternion.multiply(tw(t * .6)); bones['wri' + S].quaternion.copy(tw(-t * .6)).multiply(qx(-a[6])).multiply(tw(t));
+    const flat = o.hand ? o.hand[S] : flatOf(o)(S), low = o.low ? o.low[S] : lowOf(o)(S);
+    if (flat > 0) {
+      const up = V(0, 1, 0).applyQuaternion(wq('che')); up.y = 0; if (up.lengthSq() < .05) up.set(0, 0, 1); up.normalize();
+      if (low > 0) { const f = wpos('wri' + S).sub(wpos('elb' + S)); f.y = 0; if (f.lengthSq() > 1e-4) up.multiplyScalar(1 - Math.min(1, low)).addScaledVector(f.normalize(), Math.min(1, low)); up.y = 0; up.normalize(); }
+      bones['sca' + S].updateWorldMatrix(true, true); const rest = V(g * .22, -.95, .2), now = wq('wri' + S), want = mapQ(rest, V(0, 0, 1).cross(rest), up, V(0, -1, 0).cross(up)); setW(bones['wri' + S], now.slerp(want, Math.min(1, flat)));
     }
   }
 
@@ -118,7 +149,14 @@
 
   let tick = [], cam, fit;
   const ease = x => x * x * (3 - 2 * x);
-  function poseAt(m, t) { // keys with hold times: [pose, seconds to get here, seconds to stay]
+  // walking, running and pedalling never stop between steps: one smooth curve through all positions
+  function loopAt(m, t) {
+    const ks = m.k, n = ks.length, d = ks.map(k => (k[1] ?? 1.4) + (k[2] ?? .5)), tot = d.reduce((a, b) => a + b, 0); let x = t % tot, i = 0; while (x >= d[(i + 1) % n] && i < n - 1) x -= d[(i + 1) % n], i++;
+    const u = Math.min(1, x / d[(i + 1) % n]), u2 = u * u, u3 = u2 * u; return blend([ks[(i + n - 1) % n][0], ks[i][0], ks[(i + 1) % n][0], ks[(i + 2) % n][0]], [(-u3 + 2 * u2 - u) / 2, (3 * u3 - 5 * u2 + 2) / 2, (-3 * u3 + 4 * u2 + u) / 2, (u3 - u2) / 2]);
+  }
+  function poseAt(m, t) {
+    if (m.loop) return loopAt(m, t);
+    // keys with hold times: [pose, seconds to get here, seconds to stay]
     const ks = m.k, n = ks.length; let T0 = 0; const segs = ks.map((k, i) => { const go = i ? k[1] ?? 1.4 : 0, st = k[2] ?? .5; const a = [T0, T0 + go, T0 + go + st]; T0 += go + st; return a; }), back = m.loop ? 0 : 1.4; const seq = [...ks.map((k, i) => ({ p: k[0], a: segs[i] }))], total = T0 + (ks[0][1] ?? 1.4); let x = t % total;
     for (let i = 0; i < n; i++) if (x <= seq[i].a[2]) { if (x >= seq[i].a[1] || !i) return seq[i].p; return mix(seq[i - 1].p, seq[i].p, ease((x - seq[i].a[0]) / (seq[i].a[1] - seq[i].a[0]))); }
     return mix(seq[n - 1].p, seq[0].p, ease((x - T0) / (total - T0)));
@@ -144,6 +182,7 @@
   }
 
   const api = {
+    dbg: { build: s => build(s), sample(m, t) { cur = m; pose(poseAt(m, t)); scene.updateMatrixWorld(true); return Object.fromEntries(NAMES.map(n => [n, { p: wpos(n).toArray(), q: wq(n).toArray() }])); } },
     async snap(move, o = {}) {
       await root.Body3D.load(); if (host || !move.k) return null; const sex = o.sex === 'f' ? 'f' : 'm'; build(sex); const dark = paint(sex, o.muscles), id = move.names[0] + sex + dark; if (shots[id]) return shots[id];
       cur = move; yawAdd = 0; setup(move); pose(move.k[move.k.length > 2 && !move.loop ? move.k.length - 1 : move.loop ? 0 : 1][0]); scene.updateMatrixWorld(true); const box = document.createElement('div'); Object.defineProperties(box, { clientWidth: { value: 132 }, clientHeight: { value: 120 } }); host = box; draw(); host = null; return shots[id] = canvas.toDataURL();
@@ -154,7 +193,7 @@
       playing = o.play !== false && !matchMedia('(prefers-reduced-motion:reduce)').matches; t0 = performance.now(); clock = 0; delete cur.hold; frame(t0);
     },
     still(t) { playing = false; cur.hold = t; frame(0); }, speed: 1, play(v) { playing = v; delete cur.hold; t0 = performance.now(); if (v && !raf) frame(performance.now()); }, pause() { playing = false; }, pace(v) { api.speed = v; }, get playing() { return playing; }, stop,
-    total: m => m.k.reduce((a, k, i) => a + (i ? k[1] ?? 1.4 : 0) + (k[2] ?? .5), 0) + (m.k[0][1] ?? 1.4)
+    total: m => m.loop ? m.k.reduce((a, k) => a + (k[1] ?? 1.4) + (k[2] ?? .5), 0) : m.k.reduce((a, k, i) => a + (i ? k[1] ?? 1.4 : 0) + (k[2] ?? .5), 0) + (m.k[0][1] ?? 1.4)
   };
   root.Move3D = api;
 })(self);

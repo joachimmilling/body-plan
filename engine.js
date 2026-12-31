@@ -176,7 +176,7 @@
 
   // ---------- pain ----------
   function painHist(issue, logs) {
-    const h = (issue.checks || []).map(c => ({ t: c.t, p: c.p }));
+    const h = (issue.checks || []).map(c => ({ t: c.t, p: c.p, ...(c.flare ? { flare: true } : {}) }));
     for (const l of logs) if (l.pains && l.pains[issue.id] != null) h.push({ t: l.at, p: l.pains[issue.id] });
     return h.sort((a, b) => a.t - b.t);
   }
@@ -332,7 +332,12 @@
     const W = race && p.raceDate ? clamp(Math.floor(diffD(p.start, p.raceDate) / 7) + 1, 3, 40) : p.weeks || 14;
     const issues = (p.issues || []).filter(i => !i.done).map(i => {
       const h = painHist(i, logs), n = h.length;
-      return { ...i, hist: h, dx: i.dx && P && P.byId[i.dx.id] ? withParts(i.dx) : null, hold: i.dx && P && P.byId[i.dx.id] ? hold(withParts(i.dx), today) : 0, pain: n ? h[n - 1].p : 0, rising: n > 1 && h[n - 1].p - h[n - 2].p >= 2 };
+      // a flare-up is planned day by day further down, so the weeks ahead keep the level from before it
+      const top = n ? h[n - 1] : null, calm = top && top.flare ? ((h.slice().reverse().find(x => !x.flare) || {}).p ?? Math.min(top.p, 5)) : n ? top.p : 0;
+      const f = (i.flares || []).slice(-1)[0], ago = f ? diffD(f.d, today) : 99, fl = f ? { ...f, day: ago + 1, on: ago <= 1, ask: ago >= 2 && !!top && !!top.flare } : null;
+      // still clearly sore in the latest test: stay a step back, even if everyday pain is low
+      const ts = (i.tests || []).slice(-1)[0], back = !!ts && diffD(fmtD(new Date(ts.t)), today) < 10 && Object.values(ts.r).some(v => v >= 2);
+      return { ...i, calm, fl, back, hist: h, dx: i.dx && P && P.byId[i.dx.id] ? withParts(i.dx) : null, hold: i.dx && P && P.byId[i.dx.id] ? hold(withParts(i.dx), today) : 0, pain: n ? h[n - 1].p : 0, rising: n > 1 && !top.flare && h[n - 1].p - h[n - 2].p >= 2 };
     });
     const done = logs.filter(l => !l.skipped);
     const last = done[done.length - 1];
@@ -353,8 +358,9 @@
       const deload = !intro && !taper && k === 3;
       const ahead = Math.max(0, w - Math.max(0, nowW));
       const isF = w >= nowW;
-      const pain = {}; issues.forEach(i => pain[i.area] = Math.max(pain[i.area] || 0, i.dx && i.dx.all.some(c => c.ref) && !i.dx.checked ? Math.max(6, i.pain) : projPain(i.pain, ahead, i.rising), hold(i.dx, addD(p.start, w * 7))));
-      const banned = new Set(issues.filter(i => i.dx && pain[i.area] >= 2).flatMap(i => i.dx.all.flatMap(c => c.no || [])));
+      const pain = {}; issues.forEach(i => pain[i.area] = Math.max(pain[i.area] || 0, i.dx && i.dx.all.some(c => c.ref) && !i.dx.checked ? Math.max(6, i.pain) : projPain(i.calm, ahead, i.rising), i.back && !ahead ? 3 : 0, hold(i.dx, addD(p.start, w * 7))));
+      const ban = () => new Set(issues.filter(i => i.dx && pain[i.area] >= 2).flatMap(i => i.dx.all.flatMap(c => c.no || [])));
+      let banned = ban();
       const stress = (a, ar) => { return actStress(issues, a, ar); };
       const okEx = e => !banned.has(e.id) && !banned.has(e.name) && Object.keys(pain).every(a => (e.s[a] || 0) <= limitFor(pain[a])) && locks.every(l => lockEx(l, e));
       const breakF = gap > 10 && ahead < 1 ? .8 : 1;
@@ -393,7 +399,7 @@
       if (status('run').st === 'less') long *= .7;
       const half = x => Math.max(1.5, x >= 10 ? Math.floor(x * 2 + 1e-6) / 2 : Math.floor(x * 10 + 1e-6) / 10);
 
-      const count = {}, sessions = []; let weekRun = 0;
+      const count = {}, sessions = [], weekPain = { ...pain }; let weekRun = 0;
       const nStr = slots.filter(s => s.act === 'weights').length;
       for (const sl of slots) {
         const date = addD(p.start, w * 7 + sl.off), id = `w${w}d${sl.dow}`;
@@ -404,6 +410,8 @@
           if (lg.act === 'run' && !lg.skipped) weekRun = Math.max(weekRun, lg.km || 0);
           count[sl.act] = (count[sl.act] || 0) + 1; continue;
         }
+        // a flare-up: calm it for two days, then ease back in for the rest of the week
+        Object.assign(pain, weekPain); issues.forEach(i => { if (!i.fl) return; const d = diffD(i.fl.d, date); if (d >= 0 && d <= 7) pain[i.area] = Math.max(pain[i.area], d <= 1 ? 6 : 3); }); banned = ban();
         let act = (p.swaps || {})[id] || sl.act, from = null, why = null, less = false;
         const st = status(act);
         if (st.st === 'stop') { from = act; why = st.why; act = subFor(act, why); }
@@ -539,6 +547,22 @@
   const flat = pl => pl.weeks.flatMap(w => w.sessions);
   const dose = it => it.dose || (it.type === 't' ? `${it.sets} × ${it.reps} s` : `${it.sets} × ${it.reps}` + (it.kg ? ` · ${it.kg} kg` : ''));
 
+  // How to do one exercise with a clock: sets, reps or seconds, sides, rest
+  function steps(it) {
+    const d = it.dose || '', sides = /per side/.test(d) ? ['First side', 'Other side'] : /each way/.test(d) ? ['One way', 'Other way'] : null; let m;
+    if (it.sets) return it.type === 't' ? { sets: it.sets, secs: it.reps, rest: 60 } : { sets: it.sets, reps: it.reps, w: it.type === 'w', rest: it.type === 'w' ? 90 : 60 };
+    if ((m = /^(\d+) × (\d+) s\b/.exec(d))) return { sets: +m[1], secs: +m[2], sides, rest: Math.min(30, +m[2]) };
+    if ((m = /^(\d+) × (\d+) min.*?(\d+) min easy/.exec(d))) return { sets: 1, parts: Array.from({ length: +m[1] * 2 - 1 }, (_, i) => i % 2 ? ['Easy', m[3] * 60] : ['Hard', m[2] * 60]) };
+    if ((m = /^(\d+) × (\d+) min a day/.exec(d)) || (m = /^()(\d+) min\b/.exec(d))) return { sets: 1, secs: m[2] * 60, long: true };
+    if ((m = /^([\d.]+ km): (\d+) min run, (\d+) min walk/.exec(d))) return { sets: 1, clock: true, text: m[1], loop: [['Run', m[2] * 60], ['Walk', m[3] * 60]] };
+    if (/\bkm\b/.test(d) || /^\d+ × \d+ m, /.test(d)) return { sets: 1, clock: true, text: d };
+    if ((m = /^(\d+) × (\d+ m)\b/.exec(d))) return { sets: +m[1], text: m[2], sides, rest: 45 };
+    if ((m = /^(\d+) breaths × (\d+)/.exec(d))) return { sets: +m[2], text: m[1] + ' breaths', rest: 15 };
+    if ((m = /^(\d+) × (\d+)/.exec(d))) return { sets: +m[1], reps: +m[2], sides, rest: 45 };
+    if ((m = /^(\d+) (?:slow reps|reps|per side)/.exec(d))) return { sets: 1, reps: +m[1], sides };
+    return { sets: 1, text: d };
+  }
+
   // What a log or check-in changed, in plain words
   function changes(a, b, today) {
     const out = [], seen = new Set(), A = Object.fromEntries(flat(a).map(s => [s.id, s]));
@@ -569,6 +593,6 @@
     return { pr, c, label: !s ? 'Rest day' : c >= 6 ? 'Long session' : 'Training day' };
   }
 
-  const api = { build, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
+  const api = { build, steps, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);

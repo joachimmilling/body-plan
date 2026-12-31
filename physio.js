@@ -708,6 +708,27 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
     return out.sort((x, y) => y.lead - x.lead);
   }
 
-  const api = { next, A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
+  // Quick tests worth repeating every week. Scores: 2 clearly sore or not possible, 1 a little, 0 fine.
+  const GOODYES = new Set(['shoulder.weak', 'achilles.one']); // here "yes" is the good answer
+  const score = (a, id, v) => v === 'm' ? 1 : v === 'y' || v === 'n' ? ((v === 'y') !== GOODYES.has(a + '.' + id) ? 2 : 0) : null;
+  const unscore = (a, id, n) => n === 1 ? 'm' : (n === 2) !== GOODYES.has(a + '.' + id) ? 'y' : 'n';
+  const BASIC = { knee: ['squat'], back: ['flex', 'ext'], shoulder: ['arc', 'weak'], hip: ['one', 'pinch'], hamstring: ['curl'], shin: ['toe'], achilles: ['one'], foot: ['one'], elbow: ['push', 'ext'], wrist: ['up'], neck: ['turn'] };
+  function retests(area, ids, ans) {
+    const l = A[area].qs.filter(q => q.test).map(q => ({ q, s: score(area, q.id, arr(ans[q.id])[0]) || 0, w: Math.max(0, ...ids.map(k => byId[k] && byId[k].w && byId[k].w[q.id + '.' + unscore(area, q.id, 2)] || 0)) }))
+      .filter(x => x.s > 0 || x.w >= 2).sort((x, y) => (y.s > 0) - (x.s > 0) || y.w - x.w).slice(0, 3).map(x => x.q);
+    return l.length ? l : A[area].qs.filter(q => BASIC[area].includes(q.id));
+  }
+  // First and latest result of each test, and whether anything has moved
+  function progress(i, today) {
+    if (!i.dx) return null; const area = i.area, t0 = i.dx.t || (i.checks && i.checks[0] || {}).t || 0, base = {};
+    A[area].qs.filter(q => q.test).forEach(q => { const v = score(area, q.id, arr((i.dx.ans || {})[q.id])[0]); if (v != null) base[q.id] = v; });
+    const all = [{ t: t0, r: base }, ...(i.tests || [])].filter(x => Object.keys(x.r).length), n = (i.tests || []).length, last = all[all.length - 1];
+    if (!last) return { rows: [], n, last: 0 };
+    const rows = Object.keys(last.r).map(id => { const f = all.find(x => x.r[id] != null), q = A[area].qs.find(q => q.id === id); return { id, q, first: f.r[id], now: last.r[id], t0: f.t, t1: last.t }; }).filter(x => x.q);
+    const sum = k => rows.reduce((a, x) => a + x[k], 0), days = rows.length ? (last.t - Math.min(...rows.map(x => x.t0))) / 864e5 : 0;
+    const h = i.hist || i.checks || [], p0 = (h.find(x => x.t >= Math.min(...rows.map(x => x.t0)) - 864e5) || h[0] || { p: 0 }).p, p1 = (h[h.length - 1] || { p: 0 }).p;
+    return { rows, n, last: last.t, days, better: rows.filter(x => x.now < x.first).length, worse: rows.filter(x => x.now > x.first).length, stuck: n >= 2 && days >= 20 && sum('now') > 0 && sum('now') >= sum('first') * .75 && p1 >= p0 - 1 };
+  }
+  const api = { next, retests, progress, score, unscore, A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physio = api;
 })(typeof self !== 'undefined' ? self : this);
