@@ -292,7 +292,7 @@
     full: [['squat', 'hpush', 'hpull', 'hinge', 'core', 'calf', 'arm'], ['hinge', 'vpush', 'vpull', 'lunge', 'core', 'hipab', 'arm'], ['lunge', 'hpush', 'vpull', 'hinge', 'core', 'calf', 'arm']],
     split: [['hpush', 'vpull', 'vpush', 'hpull', 'arm', 'arm', 'core'], ['squat', 'hinge', 'lunge', 'calf', 'core', 'hipab']]
   };
-  const REPS = { strength: [10, 8, 6, 5], muscle: [12, 10, 10, 8], x: [12, 12, 10, 10] };
+  const REPS = { strength: [10, 8, 6, 5], muscle: [12, 10, 10, 8], x: [12, 12, 10, 8] };
 
   function roundKg(k) { return k >= 20 ? Math.round(k / 2.5) * 2.5 : Math.max(1, Math.round(k)); }
 
@@ -351,6 +351,11 @@
     const buildsBetween = (a, b) => { let n = 0; for (let i = a + 1; i <= b; i++) if (i < 2 || isBuild(i)) n++; return n; };
     const repTbl = REPS[p.goal] || REPS.x;
     const weeks = [], conflicts = {}; let peakLong = 0;
+    // how many weeks each rehab stage has gone well, and how long everything below the waist has been calm
+    const held = {}; let calmW = 0, sportW = 0;
+    const was = (i, w) => { const e = addD(p.start, w * 7 + 6), l = i.hist.filter(x => fmtD(new Date(x.t)) <= e); return (l[l.length - 1] || i.hist[0] || { p: 0 }).p; };
+    const sport = !issues.length ? null : p.sport === undefined ? issues.flatMap(i => i.dx && i.dx.ans ? [].concat(i.dx.ans.sport || []) : []).find(x => P && P.DRILLS[x]) : P && P.DRILLS[p.sport] ? p.sport : null;
+    const LOW = ['hip', 'hamstring', 'knee', 'shin', 'achilles', 'foot', 'back'];
 
     for (let w = 0; w < W; w++) {
       const intro = w < 2, b = intro ? -1 : Math.floor((w - 2) / 4), k = intro ? w : (w - 2) % 4;
@@ -367,6 +372,20 @@
       const vol = (intro ? [.75, .88][k] : (1 + b * .08 + k * .05) * (deload ? .65 : 1)) * (taper === 1 ? .7 : taper === 2 ? .45 : 1) * breakF;
       const phase = intro ? 'Introduction' : taper ? 'Taper' : ['Foundation', 'Build', 'Peak'][Math.min(b, 2)] + (b > 2 ? ' ' + (b - 1) : '');
       const phIdx = intro ? 0 : Math.min(3, b + 1);
+
+      const rl = {};
+      issues.forEach(i => {
+        const real = w < nowW ? Math.max(was(i, w), hold(i.dx, addD(p.start, w * 7))) : pain[i.area], st = stageFor(real), h = held[i.id] && held[i.id].st === st ? held[i.id] : (held[i.id] = { st, n: 0 });
+        if (!deload) h.n++;
+        const care = i.dx && i.dx.all.some(c => c.gate || c.fx || (c.dam && c.dam !== 'irr') || (c.ref && !i.dx.checked));
+        rl[i.id] = st ? Math.min(care ? 1 : 4, Math.floor(Math.max(0, h.n - 1) / 2)) : 0;
+      });
+      const lows = issues.filter(i => sport !== 'foot' || LOW.includes(i.area));
+      const easyNow = lows.every(i => (w < nowW ? was(i, w) : pain[i.area]) < 3 && !hold(i.dx, addD(p.start, w * 7)) && !fresh(i.dx, addD(p.start, w * 7)) && !lock(i, addD(p.start, w * 7)) && !(i.back && !ahead));
+      calmW = easyNow ? calmW + 1 : 0; if (!easyNow) sportW = Math.max(0, sportW - 1);
+      // two good weeks on each step back to the sport, never a new step in an easier week
+      const sportOn = !!sport && easyNow && calmW >= 4 && w >= 6 && !race; if (sportOn && !deload) sportW++;
+      const step = sportOn ? Math.min(P.DRILLS[sport].length - 1, Math.floor(Math.max(0, sportW - 1) / 2)) : -1; let hosted = false;
 
       // activity rules: 6+ replaces, 3-5 reduces
       const locks = issues.map(i => lock(i, addD(p.start, w * 7))).filter(Boolean);
@@ -407,7 +426,7 @@
         const lg = byId[id];
         if (lg) { // history is frozen as it was planned
           sessions.push({ ...lg.snap, id, date, w, log: lg });
-          if (lg.act === 'run' && !lg.skipped) weekRun = Math.max(weekRun, lg.km || 0);
+          if (lg.act === 'run' && !lg.skipped) weekRun = Math.max(weekRun, lg.km || (lg.snap && lg.snap.jog) || 0);
           count[sl.act] = (count[sl.act] || 0) + 1; continue;
         }
         // a flare-up: calm it for two days, then ease back in for the rest of the week
@@ -428,7 +447,7 @@
         issues.forEach(i => {
           if (i.dx && i.dx.all.some(c => c.ref === 'urgent' || c.fx) && !i.dx.checked) return; // no exercises on a broken bone before a go-ahead
           const st = stageFor(pain[i.area]);
-          if (i.dx) groups.push({ ids: i.dx.all.map(c => c.id), names: Object.fromEntries(i.dx.all.map(c => [c.id, c.name])), area: i.area, stage: st, pain: i.pain });
+          if (i.dx) groups.push({ ids: i.dx.all.map(c => c.id), names: Object.fromEntries(i.dx.all.map(c => [c.id, c.name])), area: i.area, stage: st, pain: i.pain, lv: pain[i.area] > weekPain[i.area] ? 0 : rl[i.id], easy: deload });
           else (issues.length > 1 || i.pain === 0 ? [REHAB[i.area][st][(n + w) % 2]] : REHAB[i.area][st]).forEach(r => reh.push({ ...r, area: i.area, stage: st }));
         });
         if (groups.length) { const c = P.combine(groups, pain, n + w); reh.unshift(...c.items); if (w >= nowW && w < nowW + 8) c.out.forEach(o => { const k = o.name + o.helps; if (!conflicts[k]) conflicts[k] = { ...o, w }; }); }
@@ -453,6 +472,7 @@
             const orig = all[pick] || all[0];
             const small = ['calf', 'arm', 'hipab', 'core'].includes(pat);
             let sets = intro || deload || taper ? 2 : (p.goal === 'muscle' && b >= 1 && k >= 1 && !small) ? 4 : 3;
+            if (k === 2 && !intro && !taper && !small && p.goal !== 'muscle' && s.items.filter(x => x.ex).length < 2) sets = 4; // the last building week adds a set to the two main lifts
             if ((L.mult.weights || 1) < .88) sets = Math.max(2, sets - 1);
             const rir = intro || deload || taper ? 4 : k === 0 ? 3 : 2;
             const it = { ex: e.id, name: e.name, sets, rir, m: e.m, cue: e.cue, type: e.type };
@@ -516,6 +536,20 @@
             } else s.items.push({ name: A.name, dose: `${mn} min at talking pace`, cue: 'You should be able to talk in full sentences.', m: A.m, work: mn / 12 });
           }
         }
+        // the way back to a sport takes over the long run, or another cardio day
+        if (step >= 0 && !hosted && !from && !less && !s.quality && A.kind === 'cardio' && (act === 'run' ? s.long : !slots.some(x => x.act === 'run'))) {
+          hosted = true; const d = P.DRILLS[sport][step];
+          s.sport = { k: sport, step };
+          if (d) {
+            const reh = s.items.filter(i => i.rehab), rm = reh.length * 4, main = s.items.filter(i => !i.rehab), full = d[0][1] === '60 min', sc = deload ? .6 : 1;
+            const items = d.map(([name, dose, cue]) => ({ name, dose: deload ? dose.replace(/^(\d+)/, (_, x) => Math.max(3, Math.round(x * sc))) : dose, cue, m: { ...ACTS.run.m, adductors: 2 }, work: full ? 4 : 1, drill: true }));
+            s.jog = s.km ? long : 0; if (full) { s.items = [...reh.slice(0, 2), ...items]; s.min = Math.round(60 * sc) + Math.min(2, reh.length) * 4; s.move = s.min; s.rpe = 7; }
+            else { const warm = s.km ? half(s.km * .6) : 0; if (warm) { s.items = [...reh, { ...main[0], name: 'Easy jog', dose: `${warm} km`, cue: 'Loosen up.' }, ...items]; } else s.items = [...reh, { ...main[0], dose: '10 min at talking pace' }, ...items]; s.move = (warm ? Math.round(warm * L.pace) : 10) + items.reduce((a, i) => a + (+(/^(\d+) min/.exec(i.dose) || [])[1] || 8), 0); s.min = s.move + rm; s.rpe = 6; }
+            s.title = { foot: 'Football', racket: 'Racket or throwing drills', jump: 'Ball and jump drills', dance: 'Dance and movement' }[sport]; s.long = false; s.km = 0; weekRun = Math.max(weekRun, s.jog);
+          }
+        }
+        // yoga that found no day of its own: a few minutes after the first session that isn't strength
+        if (p.acts.includes('yoga') && !list.includes('yoga') && A.kind === 'cardio' && !sessions.some(x => x.items.some(i => i.flow))) { const pool = ACTS.yoga.list.filter(okEx); if (pool.length) { for (let i = 0; i < Math.min(2, pool.length); i++) s.items.push({ ...pool[(i + w) % pool.length], flow: true }); s.min += 6; } }
         s.load = Math.round(s.min * s.rpe);
         s.phase = phase;
         sessions.push(s);
@@ -523,16 +557,32 @@
       if (race && p.raceDate && w === W - 1) sessions.push({ id: 'race', date: p.raceDate, w, act: 'run', planned: 'run', race: true, title: ({ '5k': '5 km race', '10k': '10 km race', half: 'Half marathon', marathon: 'Marathon' })[p.race], km: race[0], min: Math.round(race[0] * L.pace), rpe: 8, load: Math.round(race[0] * L.pace * 8), phase, tips: [], items: [{ name: 'Race day', dose: race[0] + ' km', cue: 'Start slower than you want to. Nothing new today.', m: ACTS.run.m, work: 6 }], log: byId.race });
       longHist.push(isF ? weekRun : Math.max(0, weekRun));
       if (weekRun) peakLong = Math.max(peakLong, weekRun);
-      weeks.push({ w, start: addD(p.start, w * 7), end: addD(p.start, w * 7 + 6), phase, deload, taper, intro, sessions, load: sessions.reduce((a, s) => a + (s.load || 0), 0), projected: isF && issues.length > 0 && ahead >= 2 });
+      const rehL = issues.reduce((a, i) => { const x = [stageFor(pain[i.area]), rl[i.id]]; return i.dx && (!a || x[0] > a[0] || (x[0] === a[0] && x[1] > a[1])) ? x : a; }, null);
+      weeks.push({ w, rehL, sportAt: step >= 0 && hosted ? { k: sport, step } : null, start: addD(p.start, w * 7), end: addD(p.start, w * 7 + 6), phase, deload, taper, intro, sessions, load: sessions.reduce((a, s) => a + (s.load || 0), 0), projected: isF && issues.length > 0 && ahead >= 2 });
     }
 
+    // what is new each week, in plain words
+    weeks.forEach((x, w) => {
+      const out = x.news = [], prev = weeks.slice(0, w).reverse().find(y => !y.deload); if (w === 0) return out.push('Learn the exercises with easy weights.');
+      if (x.taper) return out.push('Less training, so you’re fresh for the race.'); if (x.deload) return out.push('Easier week: fewer sets and shorter sessions, so your body catches up.');
+      const ex = y => y.sessions.flatMap(s => s.items.filter(i => i.ex)), A = ex(x), B = ex(prev), a = A.find(i => i.type === 'w'), c = B.find(i => i.type === 'w'), run = y => Math.max(0, ...y.sessions.map(s => s.km || 0)), mode = y => { const i = y.sessions.flatMap(s => s.items).find(i => i.name === 'Run and walk' || i.name === 'Steady running'); return !i ? null : i.name === 'Steady running' ? 0 : +(/: (\d+) min run/.exec(i.dose) || [])[1]; };
+      const ma = mode(x), mc = mode(prev), top = l => Math.max(0, ...l.filter(i => i.type === 'w').map(i => i.sets));
+      if (a && c && a.reps !== c.reps) out.push(`Strength: sets of ${a.reps}, with heavier weights.`); else if (a && c && top(A) > top(B)) out.push(top(A) > 3 ? 'Strength: one more set on the main lifts.' : 'Strength: three sets instead of two.'); else if (a && c && a.rir < c.rir) out.push('Strength: closer to your limit, with fewer reps left.');
+      const nu = [...new Set(A.map(i => i.name))].filter(n => !B.some(i => i.name === n)); if (nu.length) out.push(`New exercises: ${nu.slice(0, 3).map(n => n.replace(/^(?!Romanian|Copenhagen)./, m => m.toLowerCase())).join(', ')}.`);
+      if (x.rehL && prev.rehL) { const [s1, l1] = x.rehL, [s0, l0] = prev.rehL; if (s1 > s0) out.push('Rehab: harder exercises, if the pain has settled.'); else if (s1 === s0 && l1 > l0) out.push(['', 'Rehab: more reps and longer holds.', 'Rehab: add weight, and harder versions every other session.', 'Rehab: more reps with the weight.', 'Rehab: one more set.'][l1]); }
+      if (ma != null && mc != null && ma !== mc) out.push(ma ? `Running: ${ma} minutes at a time.` : 'Running: no walking breaks.'); else if (run(x) > run(prev) + .04 && !x.sportAt) out.push(`Longest run: ${run(x)} km.`);
+      const so = x.sportAt, sp = weeks.slice(0, w).reverse().find(y => y.sportAt); if (so && (!sp || sp.sportAt.step !== so.step)) out.push(`Back to ${{ foot: 'football', racket: 'racket or throwing sports', jump: 'ball sports', dance: 'dance' }[so.k]}, step ${so.step + 1} of ${P.BACK[so.k].length}: ${P.BACK[so.k][so.step].replace(/, 20 minutes$/, '').replace(/^./, m => m.toLowerCase())}.`);
+      if (!out.length) out.push('Same as last week. Add a little weight where it feels easy.');
+    });
+    if (p.acts.includes('yoga') && !list.includes('yoga') && list.some(a => ACTS[a].kind === 'cardio')) notes.push('Your days leave no room for a full yoga session, so a few minutes are added after a cardio session. Add a day to get a full one.');
+    if (sport && !race && !weeks.some(x => x.sportAt)) notes.push(!list.some(a => ACTS[a].kind === 'cardio') ? 'To add sport drills, the plan needs a day for running or other cardio. You can add one under “Change your plan”.' : 'Sport drills come into the plan once you’ve had about four calm weeks in a row.');
     const warnings = [];
     if (race) {
       if (peakLong && peakLong < race[2]) warnings.push(`At a safe build-up your longest run reaches ${peakLong} km, and this race calls for at least ${race[2]} km. Choose a later date or a shorter race.`);
       if (peakLong * L.pace > p.minutes * 1.3) warnings.push(`Long runs will take up to ${Math.round(peakLong * L.pace / 10) * 10} minutes, longer than your usual ${p.minutes}.`);
     }
     if (gap > 10) warnings.push(`It’s been ${gap} days since your last session, so this week starts a little lighter.`);
-    return { weeks, notes, warnings, issues, conflicts: Object.values(conflicts), nowW, W, peakLong, pace: L.pace };
+    return { sport, askSport: issues.length > 0 && !race && p.sport === undefined && !sport, weeks, notes, warnings, issues, conflicts: Object.values(conflicts), nowW, W, peakLong, pace: L.pace };
   }
 
   // ---------- helpers for views ----------

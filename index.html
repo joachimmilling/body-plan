@@ -59,13 +59,13 @@ section.b{padding-top:52px}
 <main class="wrap" id="main"><h1 style="padding-top:28px">One plan for training and rehab</h1><p class="soft" style="padding-top:12px">Opening…</p></main>
 <footer translate="no"><div class="seg" role="group" aria-label="Language / Språk"><button data-lang="en" lang="en">English</button><button data-lang="no" lang="nb">Norsk</button></div></footer>
 <style>
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-top:12px}.days button,.days span{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:13px;color:var(--soft);min-height:64px}.days b{font-size:17px;color:var(--ink);font-weight:600}.days i{width:7px;height:7px;border-radius:50%;background:transparent}.days .has i{background:var(--fill2);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--load) 45%,transparent)}.days .ok i{background:var(--load);box-shadow:none}.days [aria-pressed=true]{background:var(--fill)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-top:12px}.days button,.days span{display:grid;justify-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:13px;color:var(--soft);min-height:64px}.days b{font-size:17px;color:var(--ink);font-weight:600}.days i{width:7px;height:7px;border-radius:50%;background:transparent}.days .has i{background:var(--fill2);box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--load) 45%,transparent)}.days .ok i{background:var(--load);box-shadow:none}.days em{font-style:normal}.days .now em{color:var(--ink);font-weight:600}.days [aria-pressed=true]{background:var(--fill)}
 .ex{border-radius:16px;padding:12px 14px;margin:0 -14px;display:block;width:calc(100% + 28px)}.ex[aria-expanded=true],.ex:hover{background:var(--fill)}.ex>span{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.ex b{font-weight:600;hyphens:auto;overflow-wrap:break-word}.ex .d{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}.ex .d.long{flex:0 1 auto;white-space:normal;text-align:right;max-width:58%}.ex small{display:block;font-size:14px;color:var(--soft);padding-top:4px}
 .why{background:var(--fill);border-radius:16px;padding:14px 16px;font-size:15px}
 .season{display:flex;align-items:flex-end;gap:clamp(2px,.7vw,8px);height:190px;padding-top:24px}.season button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:center;font-size:13px;color:var(--soft)}.season i{display:block;border-radius:7px;background:var(--mus);position:relative;overflow:hidden;min-height:6px}.season u{position:absolute;inset:auto 0 0;background:var(--load);display:block}.season .now{color:var(--ink);font-weight:700}
 .phases{display:flex;gap:clamp(2px,.7vw,8px);font-size:13px;color:var(--soft);padding-top:4px}.phases span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk{padding:16px 0}.wk summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:44px}.wk summary::-webkit-details-marker{display:none}.wk summary h3 span{font-weight:400;color:var(--soft)}
-.ses{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;width:calc(100% + 28px);margin:0 -14px;padding:11px 14px;border-radius:14px;align-items:baseline}.ses:hover{background:var(--fill)}.ses small{display:block;color:var(--soft);font-size:14px}
+.news{margin:0;padding:0 0 10px;list-style:none;display:grid;gap:3px;font-size:15px}.ses{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;width:calc(100% + 28px);margin:0 -14px;padding:11px 14px;border-radius:14px;align-items:baseline}.ses:hover{background:var(--fill)}.ses small{display:block;color:var(--soft);font-size:14px}
 .mb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:36px;border-radius:8px}.mb i{display:block;height:10px;border-radius:5px;background:var(--fill2);overflow:hidden}.mb u{display:block;height:100%;background:var(--work);border-radius:5px}.mb[aria-pressed=true]{font-weight:700}
 .iss{background:var(--fill);border-radius:22px;padding:20px;display:grid;gap:14px}.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;color:var(--soft)}.stg span::before{content:"";display:block;height:6px;border-radius:3px;background:var(--fill2);margin-bottom:6px}.stg .on{color:var(--ink);font-weight:600}.stg .on::before,.stg .was::before{background:var(--load)}
 .hist{display:flex;gap:4px;align-items:flex-end;height:54px}.hist i{width:14px;border-radius:4px;background:var(--pain);opacity:.35}.hist i:last-child{opacity:1}
@@ -255,7 +255,18 @@ function holdHtml(flags,start){const urg=flags.some(f=>FLAGS[f]?.[1]);
 function holdView(){main.innerHTML=holdHtml(S.p.flags)}
 
 /* ---------- today ---------- */
-function curSession(){const t=today(),all=E.flat(plan);return all.find(s=>s.id===S.sid)||all.find(s=>s.date===t)||all.find(s=>s.date>t&&!s.log)||all[all.length-1]}
+function curSession(){const t=today(),all=E.flat(plan);return all.find(s=>s.id===S.sid)||all.find(s=>s.date===t)||null}
+function weekStrip(wk,id){const t=today();return Array.from({length:7},(_,i)=>{const d=E.addD(wk.start,i),x=wk.sessions.find(z=>z.date===d),now=d===t,on=x?x.id===id:now&&!id,lab=`<em>${now?'Today':E.DOW[E.parseD(d).getDay()]}</em><b>${E.parseD(d).getDate()}</b><i></i>`;return x||now?`<button class="${x?x.log&&!x.log.skipped?'ok':'has':''}${now?' now':''}" ${x?`data-sid="${x.id}"`:'data-do="totoday"'} aria-pressed="${on}" aria-label="${nice(d)}, ${x?x.title:'no training'}">${lab}</button>`:`<span>${lab}</span>`}).join('')}
+const awayTxt=d=>{const n=E.diffD(today(),d);return n===1?'Tomorrow':n===-1?'Yesterday':n>0?`In ${n} days`:`${-n} days ago`};
+const painBox=iss=>iss.length?`<section class="b stackv"><h2>How is it right now?</h2>${iss.filter(i=>!i.dx).map(i=>`<div class="iss"><h3>Let’s work out what’s wrong with your ${low(E.AREAS[i.area])}</h3><p class="soft">A few questions and quick movement tests, about five minutes. Your rehab gets more precise afterwards.</p><div><button class="btn go" data-assess="${i.id}">Start the check</button></div></div>`).join('')}${iss.filter(i=>!i.fl?.ask).map(checkin).join('')}</section>`:'';
+/* a day without training: say so, and keep the next session one tap away */
+function restView(){const t=today(),all=E.flat(plan),nx=all.find(s=>s.date>t&&!s.log),wk=plan.weeks[cl(plan.nowW,0,plan.W-1)],did=S.logs.find(l=>l.plan===S.p.id&&l.date===t&&!l.skipped),end=!nx,warn=plan.warnings.filter(x=>x.startsWith('It’s been'));
+  main.innerHTML=`<div class="split"><div class="fixfig">${figure({},{pins:pinsOf()})}</div>
+  <div>${plan.nowW<plan.W?`<div class="days">${weekStrip(wk,null)}</div>`:''}
+  <p class="soft" style="padding-top:22px">Today, ${nice(t)}</p><h1 style="padding:4px 0 8px">${end?'Your plan is finished':did?'You’ve trained today':'No training today'}</h1><p class="soft">${end?'Add more weeks to keep going.':did?'Nothing more is planned for today.':'It’s a rest day in your plan. Your body gets stronger while it recovers.'}</p>
+  ${warn.length?`<div class="why stackv" style="margin-top:16px;gap:8px">${warn.map(x=>`<p>${x}</p>`).join('')}</div>`:''}${flareBox()}
+  ${nx?`<h3 style="padding-top:28px">Next session</h3><button class="ses" data-sid="${nx.id}"><span class="soft">${E.DOW[E.parseD(nx.date).getDay()]}</span><span><b>${nx.title}</b><small>${awayTxt(nx.date)}, ${nice(nx.date,{day:'numeric',month:'long'})}</small></span><span class="soft sm num">${nx.min} min</span></button>`:S.p.goal!=='race'?'<div style="padding-top:20px"><button class="btn go" data-do="extend">Add 4 more weeks</button></div>':''}
+  ${painBox(plan.issues)}</div></div>`}
 const itemMuscles=it=>Object.entries(An.spread(it.name,it.m||{})).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([m])=>lowN(An.M[m].name));
 function reason(s){const o=[];const A=a=>low(E.AREAS[a]);
   if(s.from){const i=plan.issues.find(i=>i.area===s.why);o.push(`${E.ACTS[s.act].name} instead of ${low(E.ACTS[s.from].name)}. Your ${A(s.why)} is at ${i?i.pain:'6 or more'} out of 10, so it gets a rest from that load until it’s 5 or lower.`)}
@@ -278,24 +289,25 @@ function sesHtml(s){
   const reh=s.items.map((it,i)=>[it,i]).filter(x=>x[0].rehab),mn=s.items.map((it,i)=>[it,i]).filter(x=>!x[0].rehab);
   return (reh.length?`<h3 style="padding-top:20px">Rehab for your ${list([...new Set(reh.map(x=>partName(x[0])))])}</h3><div>${reh.map(x=>row(...x)).join('')}</div>`:'')+`<h3 style="padding-top:20px">${reh.length?'Main session':'Session'}</h3><div>${mn.map(x=>row(...x)).join('')}</div>`}
 function todayView(){
-  const s=curSession(),t=today(),wk=plan.weeks[s.w],l=s.log,it=S.open!=null?s.items[S.open]:null,load=it?Object.fromEntries(Object.entries(An.spread(it.name,it.m)).map(([m,v])=>[m,v*4/3])):An.load([s]);
-  const isT=s.date===t,done=l&&!l.skipped,past=s.date<t,why=l?[]:plan.warnings.filter(x=>x.startsWith('It’s been')).concat(reason(s)),over=E.flat(plan).every(x=>x.log||x.date<t);
-  const strip=Array.from({length:7},(_,i)=>{const d=E.addD(wk.start,i),x=wk.sessions.find(z=>z.date===d),lab=`${E.DOW[E.parseD(d).getDay()]}<b>${E.parseD(d).getDate()}</b><i></i>`;return x?`<button class="${x.log&&!x.log.skipped?'ok':'has'}" data-sid="${x.id}" aria-pressed="${x.id===s.id}" aria-label="${nice(d)}, ${x.title}">${lab}</button>`:`<span>${lab}</span>`}).join('');
+  const s=curSession();if(!s)return restView();const t=today(),wk=plan.weeks[s.w],l=s.log,it=S.open!=null?s.items[S.open]:null,load=it?Object.fromEntries(Object.entries(An.spread(it.name,it.m)).map(([m,v])=>[m,v*4/3])):An.load([s]);
+  const far=E.diffD(t,s.date)>6,isT=s.date===t,done=l&&!l.skipped,past=s.date<t,why=l?[]:plan.warnings.filter(x=>x.startsWith('It’s been')).concat(reason(s)),over=E.flat(plan).every(x=>x.log||x.date<t);
   const iss=plan.issues;
   main.innerHTML=`<div class="split"><div class="fixfig">${figure(load,{pins:pinsOf()})}<p class="cap soft sm">${it?`${it.name}: ${list(itemMuscles(it).slice(0,3))}`:`Works mostly your ${list(top(load))}. Tap an exercise to see its muscles.`}</p></div>
-  <div><div class="days">${strip}</div>
-  <p class="soft" style="padding-top:22px">${isT?'Today':done?'Done':past?'Not logged':'Next up'}, ${nice(s.date)}</p><h1 style="padding:4px 0 8px">${s.title}</h1><p class="soft">${s.min} min · Week ${s.w+1} of ${plan.W}, ${low(wk.phase)}${wk.deload?' (easier week)':''}</p>
+  <div><div class="days">${weekStrip(wk,s.id)}</div>
+  ${isT?'':'<div style="padding-top:16px"><button class="btn" data-do="totoday">Back to today</button></div>'}
+  <p class="soft" style="padding-top:${isT?22:14}px">${isT?'Today':awayTxt(s.date)}, ${nice(s.date)}${!isT&&past&&!l?'. Not logged':''}</p><h1 style="padding:4px 0 8px">${s.title}</h1><p class="soft">${s.min} min · Week ${s.w+1} of ${plan.W}, ${low(wk.phase)}${wk.deload?' (easier week)':''}</p>
   ${done?`<p class="why" style="margin-top:16px">Logged as ${({easy:'easy',right:'about right',hard:'hard',max:'too much'})[l.feel]}${l.km?`, ${l.km} km in ${l.min} min`:''}.</p>`:l?'<p class="why" style="margin-top:16px">Skipped.</p>':''}
   ${why.length&&!l?`<div class="why stackv" style="margin-top:16px;gap:8px">${why.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   ${flareBox()}
-  ${!l&&!s.rest&&!s.race?`<div class="stackv" style="padding-top:20px;gap:8px"><button class="btn go wide" data-do="startw">${runSaved(s)?'Continue workout':'Start workout'}</button>${dueTests().length?`<p class="soft sm">Starts with a one-minute retest: ${list(dueTests().map(i=>low(E.AREAS[i.area])))}.</p>`:''}</div>`:''}
+  ${!l&&!s.rest&&!s.race&&!far?`<div class="stackv" style="padding-top:20px;gap:8px"><button class="btn go wide" data-do="startw">${runSaved(s)?'Continue workout':isT?'Start workout':past?'Do it now':'Do it today instead'}</button>${dueTests().length?`<p class="soft sm">Starts with a one-minute retest: ${list(dueTests().map(i=>low(E.AREAS[i.area])))}.</p>`:''}</div>`:''}
   ${sesHtml(s)}
-  <div class="row" style="padding-top:20px"><button class="btn" data-do="log">${l?'Edit log':'Log without the timer'}</button>${l?'<button class="btn" data-do="unlog">Remove log</button>':s.race?'':'<button class="btn" data-do="swap">Swap</button><button class="btn" data-do="skip">Skip</button>'}${over&&S.p.goal!=='race'?'<button class="btn" data-do="extend">Add 4 more weeks</button>':''}</div>
-  ${iss.length?`<section class="b stackv"><h2>How is it right now?</h2>${iss.filter(i=>!i.dx).map(i=>`<div class="iss"><h3>Let’s work out what’s wrong with your ${low(E.AREAS[i.area])}</h3><p class="soft">A few questions and quick movement tests, about five minutes. Your rehab gets more precise afterwards.</p><div><button class="btn go" data-assess="${i.id}">Start the check</button></div></div>`).join('')}${iss.filter(i=>!i.fl?.ask).map(checkin).join('')}</section>`:''}</div></div>`;fillShots()}
+  <div class="row" style="padding-top:20px">${far&&!l?'':`<button class="btn" data-do="log">${l?'Edit log':'Log without the timer'}</button>`}${l?'<button class="btn" data-do="unlog">Remove log</button>':s.race?'':'<button class="btn" data-do="swap">Swap</button><button class="btn" data-do="skip">Skip</button>'}${over&&S.p.goal!=='race'?'<button class="btn" data-do="extend">Add 4 more weeks</button>':''}</div>
+  ${painBox(iss)}</div></div>`;fillShots()}
 const slider=(id,val,lab)=>`<label style="display:grid" for="${id}"><span class="row" style="justify-content:space-between"><b>${lab}</b><span class="num" data-out="${id}">${val} of 10</span></span><input type="range" id="${id}" min="0" max="10" value="${val}"></label>`;
 const checkin=i=>`<div class="iss" data-iss="${i.id}">${slider('ck-'+i.id,i.pain,E.AREAS[i.area]+(i.side&&i.side!=='both'&&!['back','neck'].includes(i.area)?', '+i.side:''))}<div class="row"><button class="btn" data-check="${i.id}">Update my plan</button><button class="btn" data-flare="${i.id}">It got worse</button></div></div>`;
 
 /* ---------- plan ---------- */
+const SPORTS=[...['foot','racket','jump','dance'].map(k=>[k,P.SPORT[k]]),['none','None of these']];
 function planView(){
   const t=today(),mx=Math.max(...plan.weeks.map(w=>w.sessions.reduce((a,s)=>a+(s.race?0:s.min),0)));
   const ph=[];plan.weeks.forEach(w=>{const l=ph[ph.length-1];l&&l[0]===w.phase?l[1]++:ph.push([w.phase,1])});
@@ -305,9 +317,10 @@ function planView(){
   <div class="phases">${ph.map(x=>`<span style="flex:${x[1]}" title="${x[0]}">${x[0]}</span>`).join('')}</div>
   <p class="soft sm" style="padding-top:10px">Bar height is minutes per week. Blue is what you’ve logged.</p>
   ${plan.warnings.concat(plan.notes).length?`<div class="why stackv" style="margin-top:20px;gap:8px">${plan.warnings.concat(plan.notes).map(x=>`<p>${x}</p>`).join('')}</div>`:''}
-  <section class="b" style="padding-top:28px">${plan.weeks.map(w=>`<details class="wk" id="wk${w.w}"${w.w===plan.nowW||(plan.nowW<0&&!w.w)?' open':''}><summary><h3>Week ${w.w+1} <span>${w.phase}${w.deload?', easier week':''}</span></h3><span class="soft sm">${short(w.start)} – ${short(w.end)}</span></summary>${w.projected?`<p class="soft sm" style="padding-bottom:6px">Assumes your ${list([...new Set(plan.issues.map(i=>low(E.AREAS[i.area])))])} keeps settling. Your check-ins decide.</p>`:''}${w.sessions.map(s=>`<button class="ses" data-open="${s.id}"><span class="soft">${E.DOW[E.parseD(s.date).getDay()]}</span><span><b>${s.title}</b><small>${sub(s)}</small></span><span class="soft sm num">${s.log?(s.log.skipped?'Skipped':'Done'):s.date<t?'Not logged':s.min+' min'}</span></button>`).join('')}</details>`).join('')}
+  ${plan.askSport?`<div class="iss" style="margin-top:20px"><h3>Which sport do you want to get back to?</h3><p class="soft">Drills come in step by step once it’s been calm for about four weeks.</p><div class="row">${SPORTS.map(([k,v])=>`<button class="btn" data-sport="${k}">${v}</button>`).join('')}</div></div>`:''}
+  <section class="b" style="padding-top:28px">${plan.weeks.map(w=>`<details class="wk" id="wk${w.w}"${w.w===plan.nowW||(plan.nowW<0&&!w.w)?' open':''}><summary><h3>Week ${w.w+1} <span>${w.phase}${w.deload?', easier week':''}</span></h3><span class="soft sm">${short(w.start)} – ${short(w.end)}</span></summary>${w.news.length?`<ul class="news">${w.news.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${w.projected?`<p class="soft sm" style="padding-bottom:6px">Assumes your ${list([...new Set(plan.issues.map(i=>low(E.AREAS[i.area])))])} keeps settling. Your check-ins decide.</p>`:''}${w.sessions.concat(w.w===plan.nowW&&!w.sessions.some(s=>s.date===t)?[{rd:1,date:t}]:[]).sort((a,b)=>a.date<b.date?-1:1).map(s=>s.rd?`<button class="ses" data-do="gotoday"><span class="soft">${E.DOW[E.parseD(t).getDay()]}</span><span><b>Today, no training</b></span><span></span></button>`:`<button class="ses" data-open="${s.id}"><span class="soft">${E.DOW[E.parseD(s.date).getDay()]}</span><span><b>${s.title}</b><small>${sub(s)}</small></span><span class="soft sm num">${s.log?(s.log.skipped?'Skipped':'Done'):s.date<t?'Not logged':s.min+' min'}</span></button>`).join('')}</details>`).join('')}
   ${race?'':'<button class="btn" data-do="extend">Add 4 more weeks</button>'}</section>`}
-function sub(s){if(s.race)return s.km+' km';if(s.km)return s.km+' km'+(s.items.some(i=>i.rehab)?' plus rehab':'');const m=s.items.filter(i=>!i.rehab);return m.slice(0,3).map(i=>i.name+(i.kg?` ${i.kg} kg`:'')).join(', ')+(m.length>3?` and ${m.length-3} more`:'')}
+function sub(s){if(s.race)return s.km+' km';if(s.sport){const d=s.items.filter(i=>i.drill);if(d.length)return d.map(i=>i.name).join(', ')}if(s.km)return s.km+' km'+(s.items.some(i=>i.rehab)?' plus rehab':'');const m=s.items.filter(i=>!i.rehab);return m.slice(0,3).map(i=>i.name+(i.kg?` ${i.kg} kg`:'')).join(', ')+(m.length>3?` and ${m.length-3} more`:'')}
 
 /* ---------- body ---------- */
 const M2A={neck:'neck',traps:'neck',shoulders:'shoulder',cuff:'shoulder',chest:'shoulder',lats:'shoulder',biceps:'elbow',triceps:'elbow',forearms:'wrist',lowerback:'back',abs:'back',obliques:'back',hipflexors:'hip',adductors:'hip',glutes:'hip',abductors:'hip',quads:'knee',hamstrings:'hamstring',calves:'achilles',shins:'shin'};
@@ -378,6 +391,7 @@ const setupHtml=d=>`<fieldset><legend>What do you want?</legend>${chips('goal','
  <fieldset><legend>Where are you starting from?</legend>${chips('level','radio',E.LEVELS.map((l,i)=>[i,l]),d.level)}${chips('gear','radio',[['gym','Gym'],['home','Dumbbells at home'],['none','No equipment']],d.gear)}</fieldset>`;
 function formHtml(d,edit){return `<form class="big" id="pf">
  ${edit?`<div class="stackv" style="gap:22px"><h2>About you</h2>${youHtml(d)}</div>`:''}${setupHtml(d)}
+ ${edit&&active(d).length?`<fieldset><legend>Which sport do you want to get back to?</legend>${chips('sport','radio',SPORTS,d.sport??plan?.sport??'')}</fieldset>`:''}
  ${edit?`<fieldset><legend>Do any of these apply?</legend><div id="flagbox">${ticks(active(d).map(i=>i.area),d.flags)}</div></fieldset>`:''}
  <div class="stackv"><p class="red" id="ferr" role="alert" hidden></p><div class="row"><button class="btn go">${edit?'Save changes':'Create my plan'}</button>${edit?'<button type="button" class="btn" data-do="cancel">Cancel</button>':''}</div>${edit?'':ADULT}</div></form>`}
 const ADULT='<p class="soft sm">For adults. This is general guidance and doesn’t replace a doctor or physiotherapist. Your answers are private to you.</p>';
@@ -385,7 +399,7 @@ const okBorn=v=>{const y=+v;return y>=1920&&y<=new Date().getFullYear()-18?y:''}
 const picks=(f,n)=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
 function readYou(f,d){if(!f.querySelector('#f-born'))return;Object.assign(d,{sex:picks(f,'sex')[0]||'',born:okBorn($('#f-born').value),weight:+$('#f-weight').value||'',day:picks(f,'day'),health:picks(f,'health')})}
 function readForm(){const f=$('#pf'),d=S.draft,v=n=>picks(f,n);readYou(f,d);
-  Object.assign(d,{goal:v('goal')[0],race:v('race')[0],raceDate:$('#f-raceDate').value,acts:v('acts'),longest:+$('#f-longest').value||0,days:v('days').map(Number),minutes:+v('minutes')[0],level:+v('level')[0],gear:v('gear')[0]});if($('#flagbox'))d.flags=v('flag')}
+  Object.assign(d,{goal:v('goal')[0],race:v('race')[0],raceDate:$('#f-raceDate').value,acts:v('acts'),longest:+$('#f-longest').value||0,days:v('days').map(Number),minutes:+v('minutes')[0],level:+v('level')[0],gear:v('gear')[0]});if($('#flagbox'))d.flags=v('flag');if(v('sport')[0])d.sport=v('sport')[0]}
 const active=d=>d.issues.filter(i=>!i.done);
 const lastP=(i,d)=>E.painNow(i,d.edit?S.logs:[]);
 function formBits(){const d=S.draft;$('#racebox').hidden=d.goal!=='race';$('#runbox').hidden=!(d.goal==='race'||d.acts.includes('run'))}
@@ -652,7 +666,8 @@ document.addEventListener('click',e=>{
   if(d.zoom){Body3D.zoom(+d.zoom);return}
   if(d.turn!=null){Body3D.turn(+d.turn*Math.PI*(+d.turn===.5&&scene3&&!scene3.left?-1:1));return}
   if(d.layer){S.layer=d.layer;if(S.g)S.as?azDraw():guide();else if(S.draft)preview();else render();$(`[data-layer="${d.layer}"]`)?.focus({preventScroll:true});return}
-  if(d.sid){S.sid=d.sid;S.open=null;return render()}
+  if(d.sid){S.sid=d.sid;S.open=null;render();return scrollTo(0,0)}
+  if(d.sport){S.p.sport=d.sport;saveP();compute();render();return}
   if(d.open){S.sid=d.open;return go('today')}
   if(d.ex!=null&&b.classList.contains('ex')){const i=+d.ex;S.open=S.open===i?null:i;render();$(`[data-ex="${i}"]`)?.focus({preventScroll:true});return}
   if(d.wk){const w=$('#wk'+d.wk);w.open=true;w.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -680,6 +695,8 @@ document.addEventListener('click',e=>{
     gback:()=>{if(S.draft){readForm();S.g=S.g0;S.g.p=S.draft;S.draft=null;render();return scrollTo(0,0)}if(S.g.step==='pain')S.as.pain=+$('#g-pain').value;back()},gquit(){S.g=S.as=null;render();scrollTo(0,0)},gplan:toSetup,
     gspot(){S.as.side=S.as.side||'both';step(S.as.iid?'q':'pain')},gpain(){const f=picks($('#azform'),'flag');S.as.pain=+$('#g-pain').value;if(!halted(f))step('q')},gmulti(){S.as.asked.push(S.g.q);step('q')},gopinion(){step('result')},
     unflag(){S.g.p.flags=[];back()},
+    gotoday(){S.sid=null;go('today')},
+    totoday(){S.sid=null;S.open=null;render();scrollTo(0,0)},
     mine(){S.demo=null;S.p=S.saved.p;S.logs=S.saved.logs;S.sid=null;S.mus=null;compute();go('today')},
     edit(){S.draft={...clone(S.p),edit:true};render();scrollTo(0,0)},
         cancel(){S.draft=null;render();scrollTo(0,0)},

@@ -618,8 +618,20 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
 
   // One rehab programme for all injuries together. groups: [{ids, area, stage, pain}], pain: area -> 0-10.
   // An exercise is left out when it works against another problem; exercises that help several problems go first.
+  // Rehab gets harder the longer a stage goes well. Level 1: more reps or longer holds. 2: a weight, or one more set. 3: both. Every other session then uses the harder version.
+  const HARDER = { slbridge: 'slider', latlunge: 'copenh', bandside: 'decline', stepctl: 'decline', stepdown: 'decline', slhip: 'stepctl', hinge: 'suitcase', backext: 'suitcase', scaption: 'er90', erband: 'er90', bandapart: 'lyingy', twoheel: 'oneheel', flatheel: 'oneheel', hamlong: 'slbridge' };
+  const WEIGHT = new Set(['slhinge', 'latlunge', 'hinge', 'stepctl', 'decline', 'slowsplit', 'bridgep', 'hamlong', 'slbridge', 'slowsts', 'oneheel', 'stepheel', 'bentheel', 'seatheel']);
+  function ramp(dose, lv, key, easy) {
+    const m = /^([345]) × (\d+)( s\b| m\b)?(.*)$/.exec(dose); if (!m || / min/.test(dose) || (!lv && !easy) || /stretch/i.test(X[key].name)) return dose;
+    let n = +m[1], v = +m[2]; const u = m[3] || '', w = WEIGHT.has(key) && lv >= 2;
+    const more = x => u === ' s' ? Math.min(60, x + (x >= 30 ? 15 : 5)) : u === ' m' ? x + 10 : x + 2;
+    if (lv === 1 || lv >= 3) v = more(v);
+    if (!easy && ((lv === 2 && !w) || (lv >= 3 && !w) || lv >= 4)) n = Math.min(Math.max(n, 4), 5);
+    if (easy) n = Math.max(2, n - 1);
+    return `${n} × ${v}${u}${m[4]}${w ? ', with weight' : ''}`;
+  }
   function combine(groups, pain, n = 0) {
-    const G = groups.slice().sort((a, b) => b.pain - a.pain), all = G.flatMap(g => g.ids.map((id, i) => ({ id, area: g.area, stage: g.stage, main: i === 0, rest: g.pain === 0 })));
+    const G = groups.slice().sort((a, b) => b.pain - a.pain), all = G.flatMap(g => g.ids.map((id, i) => ({ id, area: g.area, stage: g.stage, lv: g.lv || 0, easy: g.easy, main: i === 0, rest: g.pain === 0 })));
     const nmo = id => (groups.find(g => g.names && g.names[id]) || { names: {} }).names[id] || byId[id].name;
     const out = [], items = [], seen = new Set();
     const enemy = (x, me) => {
@@ -634,7 +646,7 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
       const r = ok.length ? n % ok.length : 0; ok = ok.slice(r).concat(ok.slice(0, r)).filter(x => !seen.has(X[x].name));
       if (n % 2 === 0) ok.sort((a, b) => helps(b) - helps(a));
       const use = every ? ok : ok.slice(0, 1);
-      use.forEach(x => { seen.add(X[x].name); items.push({ ...X[x], dx: me.id, dxName: nmo(me.id), area: me.area, stage: me.stage }); });
+      use.forEach(x => { const h = HARDER[x]; if (me.stage === 2 && me.lv >= 2 && !me.easy && n % 2 && h && !enemy(h, me) && !seen.has(X[h].name)) x = h; seen.add(X[x].name); const lv = me.lv || 0, d = ramp(X[x].dose, lv, x, me.easy); items.push({ ...X[x], dose: d, lv, ...(/weight$/.test(d) ? { cue: X[x].cue + ' Use a weight you could manage three more times.' } : {}), dx: me.id, dxName: nmo(me.id), area: me.area, stage: me.stage }); });
       bad.forEach(([x, e]) => out.push({ name: X[x].name, helps: nmo(me.id), hurts: e, instead: use[0] ? X[use[0]].name : null }));
     };
     if (all.length === 1) pick(all[0], !all[0].rest);
@@ -729,6 +741,13 @@ subo|just under the skull`.trim().split('\n').map(l => l.split('|')));
     const h = i.hist || i.checks || [], p0 = (h.find(x => x.t >= Math.min(...rows.map(x => x.t0)) - 864e5) || h[0] || { p: 0 }).p, p1 = (h[h.length - 1] || { p: 0 }).p;
     return { rows, n, last: last.t, days, better: rows.filter(x => x.now < x.first).length, worse: rows.filter(x => x.now > x.first).length, stuck: n >= 2 && days >= 20 && sum('now') > 0 && sum('now') >= sum('first') * .75 && p1 >= p0 - 1 };
   }
-  const api = { next, retests, progress, score, unscore, A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
+  // what each step back to a sport looks like as a session: [name, dose, cue]
+  const DRILLS = {
+    foot: [null, [['Passing and first touch', '10 min', 'Short passes with both feet, against a wall or with a partner.'], ['Easy turns with the ball', '8 min', 'Half speed. Wide, round turns first, then tighter.']], [['Sprint build-ups', '6 × 30 m', 'From half to almost full speed. Walk back between each.'], ['Cuts and changes of direction', '8 min', 'Plant, turn and go. Start at 70 percent.'], ['Long passes and shots', '8 min', 'Inside of the foot first, full kicks last.']], [['Team training', '60 min', 'Join everything except match play the first time.']], [['Team training or part of a match', '60 min', 'Start with 20 to 30 minutes of match play, then add more each week.']]],
+    racket: [[['Shadow swings and footwork', '10 min', 'Smooth and easy, no ball.']], [['Easy rallies or throws', '15 min', 'Half speed, short distance. Add a little each time.']], [['Rallies at normal speed', '12 min', 'Stop while it still feels good.'], ['Serves or throws at half power', '8 min', 'Ten at a time, with a break between.']], [['Full practice', '60 min', 'Everything except match play the first time.']], [['Practice or a short match', '60 min', 'One set, or half a match, the first time.']]],
+    jump: [[['Two-leg jumps and landings', '6 min', 'Land softly with bent knees.']], [['Jumps and shots', '10 min', 'No opponents yet.'], ['Ball handling and easy passes', '8 min', 'Half speed.']], [['Cuts and one-leg landings', '8 min', 'Start at 70 percent and build to full speed.'], ['Jumps and shots', '10 min', 'Normal height, soft landings.']], [['Team training', '60 min', 'Join everything except match play the first time.']], [['Team training or part of a match', '60 min', 'Start with 20 to 30 minutes of match play, then add more each week.']]],
+    dance: [[['Basic movements', '10 min', 'Small range, easy pace.']], [['Full range without jumps', '15 min', 'Slow and controlled.']], [['Jumps and turns', '10 min', 'Half intensity, soft landings.'], ['Short sequences', '8 min', 'Put two or three parts together.']], [['Full class', '60 min', 'Skip what gives pain above 3.']]]
+  };
+  const api = { DRILLS, ramp, next, retests, progress, score, unscore, A, X, byId, assess, rehab, combine, links, LV, DAM, FX, FXDAM, LONG, boneOf, boneZone, canTear, zoned, whereOf, harm, dress, vertY, vertAt, levels, NERVE, partsOf, nameOf, CTX, SPORT, BACK, background, arr, MULTI, SURE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Physio = api;
 })(typeof self !== 'undefined' ? self : this);
