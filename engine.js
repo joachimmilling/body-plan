@@ -655,6 +655,19 @@
     return '';
   }
 
-  const api = { bmi, noLose, build, steps, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
+  // weekly weigh-ins: the slope over the last four weeks, so one odd day doesn't count for much
+  function weighTrend(p) {
+    const all = (p.weights || []).slice().sort((a, b) => a.d < b.d ? -1 : 1), last = all[all.length - 1];
+    if (!last) return { all, n: 0 };
+    const l = all.filter(x => diffD(x.d, last.d) <= 28), span = diffD(l[0].d, last.d);
+    if (l.length < 3 || span < 14) return { all, last, n: l.length };
+    const xs = l.map(x => diffD(l[0].d, x.d) / 7), mx = xs.reduce((a, b) => a + b) / l.length, my = l.reduce((a, x) => a + x.kg, 0) / l.length;
+    const rate = xs.reduce((a, x, i) => a + (x - mx) * (l[i].kg - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+    const b = bmi({ ...p, weight: last.kg }), fast = b >= 30 ? 1.2 : b >= 25 ? .75 : .4;
+    return { all, last, n: l.length, rate, state: rate < -fast ? 'fast' : rate < -.1 ? 'down' : rate <= .1 ? 'flat' : 'up' };
+  }
+  const weighDue = (p, today) => { const l = weighTrend(p).last; return p.goal === 'lose' && !noLose(p) && (!l || diffD(l.d, today) >= 7); };
+
+  const api = { weighTrend, weighDue, bmi, noLose, build, steps, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
