@@ -168,7 +168,7 @@
   const STAGES = ['Calm it down', 'Build it up', 'Back to full use'];
 
   const GOALS = {
-    feel: 'Feel good and stay healthy', muscle: 'Build muscle', strength: 'Get stronger', stamina: 'Improve stamina',
+    feel: 'Feel good and stay healthy', muscle: 'Build muscle', strength: 'Get stronger', stamina: 'Improve stamina', lose: 'Lose weight',
     race: 'Run a race', rehab: 'Get back after pain or injury'
   };
   const RACES = { '5k': [5, 7, 4], '10k': [10, 14, 8], half: [21.1, 19, 15], marathon: [42.2, 32, 26] }; // distance, longest training run, minimum sensible peak
@@ -259,8 +259,9 @@
     } else {
       const wantS = p.goal === 'stamina' ? (N >= 5 ? 2 : N >= 3 ? 1 : 0) : Math.min(2, Math.ceil(N / 2));
       if (p.goal === 'stamina' && !car.length) { car = ['walk']; notes.push('Brisk walking was added because stamina needs some steady cardio.'); }
+      if (p.goal === 'lose' && !car.length) { car = ['walk']; notes.push('Brisk walking was added. It burns energy and is easy to recover from.'); }
       const others = car.concat(soft);
-      let s = str.length ? wantS : (N >= 3 ? 1 : 0);
+      let s = str.length || p.goal === 'lose' ? wantS : (N >= 3 ? 1 : 0);
       if (!others.length) s = N;
       if (!str.length && s) notes.push('One strength session was added. All major muscles benefit from regular strength work.');
       addS(s);
@@ -640,9 +641,20 @@
     const pr = p.goal === 'race' ? 1.8 : p.goal === 'muscle' || p.goal === 'strength' ? 1.8 : p.goal === 'stamina' ? (hrs > 4 ? 1.8 : 1.5) : p.goal === 'rehab' ? 1.6 : 1.4;
     const s = dayS, cardio = s && ACTS[s.act].kind === 'cardio';
     const c = !s ? 3 : !cardio ? 4 : s.min >= 150 || s.race ? 8 : s.min >= 75 ? 6 : s.min >= 45 ? 5 : 4;
+    if (p.goal === 'lose') return { pr: 1.6, c: !s ? 2 : !cardio ? 3 : s.min >= 75 ? 5 : s.min >= 45 ? 4 : 3, label: !s ? 'Rest day' : 'Training day' };
     return { pr, c, label: !s ? 'Rest day' : c >= 6 ? 'Long session' : 'Training day' };
   }
 
-  const api = { build, steps, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
+  const bmi = p => p.weight && p.height ? p.weight / (p.height / 100) ** 2 : 0;
+  // why losing weight isn't a goal this app should help with, if so
+  function noLose(p) {
+    if (p.goal !== 'lose') return '';
+    if (!(p.height >= 130 && p.height <= 230) || !p.weight) return 'Add your height and weight. They’re needed to check that losing weight is safe for you.';
+    if ((p.health || []).includes('preg')) return 'Losing weight isn’t a goal here during pregnancy or the first year after. Talk to your midwife or doctor, and choose another goal.';
+    if (bmi(p) < 21) return 'You’re already light for your height, so losing weight isn’t a good goal. Choose another one, and talk to a doctor if your weight worries you.';
+    return '';
+  }
+
+  const api = { bmi, noLose, build, steps, hold, lock, actStress, mix, changes, muscleLoad, flat, dose, food, painHist, painNow, projPain, stageFor, MUSCLES, AREAS, ACTS, GOALS, RACES, LEVELS, STAGES, EXM, DOW, addD, diffD, fmtD, parseD };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof self !== 'undefined' ? self : this);
